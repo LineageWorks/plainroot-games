@@ -1,0 +1,5 @@
+/build/
+/build-*/
+/meson-private/
+/meson-logs/
+/.cache/

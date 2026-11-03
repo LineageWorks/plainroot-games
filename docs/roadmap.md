@@ -1,0 +1,54 @@
+# Plainroot Games Roadmap
+
+This roadmap starts with a minimal 2D runtime and uses Snake and Tetris as
+working examples. Each stage should produce something playable before adding
+more general engine features.
+
+## Stage 0: agree on the first target
+
+- Choose the initial platform and window integration.
+- Choose the engine implementation/API language and whether games can be
+  scripted later.
+- Define the first release constraints: resolution/scaling, frame pacing,
+  keyboard input, audio, packaging, and supported asset formats.
+- Review which existing Plainroot libraries are stable enough to consume.
+
+## Stage 1: runtime vertical slice
+
+- Create the buildable engine skeleton and one runnable game target.
+- Open a window, receive close and keyboard events, and maintain a fixed-step
+  simulation clock.
+- Draw a background, a few rectangles, and text with predictable scaling.
+- Keep input sampling, simulation updates, and drawing as separate steps.
+
+## Stage 2: Snake
+
+- Implement grid movement, turn queuing, food placement, collision, score, and
+  restart.
+- Keep all rules in the Snake game; add only reusable engine support that the
+  game genuinely needs.
+- Check deterministic updates with a fixed seed and controlled input.
+
+## Stage 3: Tetris
+
+- Implement a board, piece rotation, lock delay or immediate locking, line
+  clearing, score, pause, and restart.
+- Validate key repeat and edge-triggered actions such as rotate and hard drop.
+- Use the game to evaluate sprite/shape batching and timing behavior.
+
+## Stage 4: proven 2D features
+
+Add only features demonstrated by the sample games or a concrete next game:
+sprite sheets, animation, gamepad actions, audio effects, tile maps, simple
+collision helpers, and save data.
+
+## Stage 5: tools and scripting
+
+Evaluate Lua scripting, hot reload, and a visual editor after the runtime and
+content model have been exercised by multiple games. Keep these tools optional
+for games that do not need them.
+
+## Not in the first slice
+
+No general-purpose ECS, physics engine, network stack, visual editor, or
+embedded scripting requirement. Revisit each only when a game needs it.
