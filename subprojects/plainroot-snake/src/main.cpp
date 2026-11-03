@@ -121,7 +121,7 @@ class Snake final : public Game {
                        head ? head_color : snake_color);
     }
 
-    // A compact score mark keeps the first sample font-free while still
+    // A compact score mark keeps the first Snake version font-free while still
     // making food collection visible. The count wraps after 24 marks.
     const int marks = score_ % 24;
     for (int mark = 0; mark < marks; ++mark) {
@@ -181,6 +181,6 @@ int main() {
 
   std::string error;
   const int result = plainroot::games::run(game, options, error);
-  if (result != 0) std::cerr << "plainroot-game-snake: " << error << '\n';
+  if (result != 0) std::cerr << "plainroot-snake: " << error << '\n';
   return result;
 }

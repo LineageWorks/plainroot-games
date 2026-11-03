@@ -1,23 +1,21 @@
 # Plainroot Games
 
-Plainroot Games is an independent project root for a small 2D game runtime and
-the games built with it. It is a sibling of `plainroot-desktop`, not a desktop
-subproject. Game code and engine decisions belong here; shared Plainroot
-libraries may be consumed through explicit, stable interfaces when they fit.
+Plainroot Games is the workspace root for the game engine and first-class game
+projects. It is a sibling of `plainroot-desktop`, not a desktop subproject.
+Game code and engine decisions belong here; shared Plainroot libraries may be
+consumed through explicit interfaces when they fit.
 
-The first goal is an engine suitable for small indie 2D games, validated by
-separate Snake and Tetris games. These games should guide the runtime API so it
-stays useful without growing into a large general-purpose engine before there
-is a need.
+The first goal is an engine suitable for small indie 2D games, developed
+alongside separate Snake and Tetris game projects. Those games will shape the
+runtime API without turning the engine into a large general-purpose framework
+before there is a demonstrated need.
 
-## Proposed first slice
+## Workspace projects
 
-- A game-owned update loop with fixed simulation steps and display-paced draws.
-- Keyboard actions, including predictable repeat behavior for Tetris.
-- A small 2D drawing API for rectangles, sprites, text, layers, and a camera.
-- Basic asset loading and game states such as menu, playing, paused, and game
-  over.
-- Snake first, then Tetris as a second API check.
+- `subprojects/plainroot-game-engine`: reusable C++ runtime and game-facing 2D
+  API.
+- `subprojects/plainroot-snake`: the first game project.
+- `subprojects/plainroot-tetris`: a planned second game project.
 
 The first implementation targets Linux and Wayland in C++. It reuses
 `plainroot-wayland`, `plainroot-render`, and `plainroot-gfx-vulkan` from the
@@ -38,9 +36,9 @@ The scripts use the sibling `plainroot-desktop/build` tree by default. Set
 workspace or this project's build directory. Snake moves with the arrow keys;
 press Space or Enter to restart after a collision.
 
-The runtime currently provides fixed-step updates, compositor-paced drawing,
-keyboard events, and a rectangle canvas. Text, images, audio, and Tetris are
-later roadmap work.
+The engine currently provides fixed-step updates, compositor-paced drawing,
+keyboard events, and a rectangle canvas. Text, images, audio, and the separate
+Tetris project are later roadmap work.
 
 See the [roadmap](docs/roadmap.md) and [architecture notes](docs/architecture.md).
 

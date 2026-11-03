@@ -1,8 +1,8 @@
 # Plainroot Games Roadmap
 
-This roadmap starts with a minimal 2D runtime and uses Snake and Tetris as
-working examples. Each stage should produce something playable before adding
-more general engine features.
+This workspace develops a minimal 2D runtime alongside separate game projects.
+Each stage should produce a playable game before adding more general engine
+features.
 
 ## Stage 0: initial target (decided)
 
@@ -26,7 +26,7 @@ more general engine features.
   scaling.
 - Keep input sampling, simulation updates, and drawing as separate steps.
 
-## Stage 2: Snake
+## Stage 2: the plainroot-snake project
 
 - Implement grid movement, turn queuing, food placement, collision, score, and
   restart.
@@ -34,7 +34,7 @@ more general engine features.
   game genuinely needs.
 - Check deterministic updates with a fixed seed and controlled input.
 
-## Stage 3: Tetris
+## Stage 3: the plainroot-tetris project
 
 - Implement a board, piece rotation, lock delay or immediate locking, line
   clearing, score, pause, and restart.
@@ -43,7 +43,8 @@ more general engine features.
 
 ## Stage 4: proven 2D features
 
-Add only features demonstrated by the sample games or a concrete next game:
+Add only features demonstrated by the games developed in this workspace or a
+concrete next game:
 sprite sheets, animation, gamepad actions, audio effects, tile maps, simple
 collision helpers, and save data.
 

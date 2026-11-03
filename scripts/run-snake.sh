@@ -20,4 +20,4 @@ if [[ -n "${LD_LIBRARY_PATH:-}" ]]; then
   library_path+="${library_path:+:}${LD_LIBRARY_PATH}"
 fi
 export LD_LIBRARY_PATH="$library_path"
-exec "$build_root/plainroot-game-snake" "$@"
+exec "$build_root/subprojects/plainroot-snake/plainroot-snake" "$@"

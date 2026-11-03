@@ -1,8 +1,8 @@
 # Plainroot Games Architecture Notes
 
 These are starting constraints, not a frozen API design. The first playable
-games should validate the boundaries before the engine is split into many
-libraries.
+game projects will validate the boundaries before the engine is split into
+many libraries.
 
 ## Ownership
 
