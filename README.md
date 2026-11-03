@@ -45,8 +45,9 @@ modifying the host system. Snake moves with the arrow keys; press Space or
 Enter to restart after a collision.
 
 The engine currently provides fixed-step updates, compositor-paced drawing,
-keyboard events, and a rectangle canvas. Text, images, audio, and the separate
-Tetris project are later roadmap work.
+keyboard events, rectangles, and uploaded RGBA images with sprite-sheet UVs.
+Text, audio, and the separate Tetris project are later roadmap work. Snake uses
+`plainroot-image` to decode and display its bundled sprite sheet.
 
 See the [roadmap](docs/roadmap.md) and [architecture notes](docs/architecture.md).
 
