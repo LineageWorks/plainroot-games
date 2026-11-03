@@ -1,6 +1,4 @@
 /build/
 /build-*/
-/subprojects/.wraplock
-/meson-private/
-/meson-logs/
+/.stage/
 /.cache/

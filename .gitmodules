@@ -1,0 +1,8 @@
+[submodule "plainroot-game-engine"]
+	path = plainroot-game-engine
+	url = git@github.com:LineageWorks/plainroot-game-engine.git
+	branch = main
+[submodule "plainroot-snake"]
+	path = plainroot-snake
+	url = git@github.com:LineageWorks/plainroot-snake.git
+	branch = main

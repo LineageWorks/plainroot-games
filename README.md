@@ -5,6 +5,12 @@ projects. It is a sibling of `plainroot-desktop`, not a desktop subproject.
 Game code and engine decisions belong here; shared Plainroot libraries may be
 consumed through explicit interfaces when they fit.
 
+Clone the workspace and its component repositories with:
+
+```sh
+git clone --recurse-submodules git@github.com:LineageWorks/plainroot-games.git
+```
+
 The first goal is an engine suitable for small indie 2D games, developed
 alongside separate Snake and Tetris game projects. Those games will shape the
 runtime API without turning the engine into a large general-purpose framework
@@ -12,10 +18,9 @@ before there is a demonstrated need.
 
 ## Workspace projects
 
-- `subprojects/plainroot-game-engine`: reusable C++ runtime and game-facing 2D
-  API.
-- `subprojects/plainroot-snake`: the first game project.
-- `subprojects/plainroot-tetris`: a planned second game project.
+- `plainroot-game-engine`: reusable C++ runtime and game-facing 2D API.
+- `plainroot-snake`: the first game project.
+- `plainroot-tetris`: a planned second game project.
 
 The first implementation targets Linux and Wayland in C++. It reuses
 `plainroot-wayland`, `plainroot-render`, and `plainroot-gfx-vulkan` from the
@@ -27,14 +32,17 @@ runtime does not depend on `plainroot-ui` or `plainroot-toolkit`.
 Build the desktop workspace libraries first, then run:
 
 ```sh
-./scripts/build.sh
-./scripts/run-snake.sh
+just build
+just stage
+just run-snake
 ```
 
-The scripts use the sibling `plainroot-desktop/build` tree by default. Set
-`PLAINROOT_GAMES_DESKTOP_ROOT` or `PLAINROOT_GAMES_BUILD_ROOT` to override the
-workspace or this project's build directory. Snake moves with the arrow keys;
-press Space or Enter to restart after a collision.
+The workspace uses the sibling `plainroot-desktop/build` tree by default. Set
+`PLAINROOT_GAMES_DESKTOP_ROOT`, `PLAINROOT_GAMES_BUILD_ROOT`, or
+`PLAINROOT_GAMES_STAGE_ROOT` to override the desktop workspace, game build, or
+staged install directory. `just stage` installs to `.stage/usr` without
+modifying the host system. Snake moves with the arrow keys; press Space or
+Enter to restart after a collision.
 
 The engine currently provides fixed-step updates, compositor-paced drawing,
 keyboard events, and a rectangle canvas. Text, images, audio, and the separate
