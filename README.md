@@ -19,9 +19,30 @@ is a need.
   over.
 - Snake first, then Tetris as a second API check.
 
-The implementation language, initial window/backend integration, and audio
-scope are still open decisions. See the [roadmap](docs/roadmap.md) and
-[architecture notes](docs/architecture.md).
+The first implementation targets Linux and Wayland in C++. It reuses
+`plainroot-wayland`, `plainroot-render`, and `plainroot-gfx-vulkan` from the
+neighboring `plainroot-desktop` workspace as explicit dependencies. The game
+runtime does not depend on `plainroot-ui` or `plainroot-toolkit`.
+
+## Build and run
+
+Build the desktop workspace libraries first, then run:
+
+```sh
+./scripts/build.sh
+./scripts/run-snake.sh
+```
+
+The scripts use the sibling `plainroot-desktop/build` tree by default. Set
+`PLAINROOT_GAMES_DESKTOP_ROOT` or `PLAINROOT_GAMES_BUILD_ROOT` to override the
+workspace or this project's build directory. Snake moves with the arrow keys;
+press Space or Enter to restart after a collision.
+
+The runtime currently provides fixed-step updates, compositor-paced drawing,
+keyboard events, and a rectangle canvas. Text, images, audio, and Tetris are
+later roadmap work.
+
+See the [roadmap](docs/roadmap.md) and [architecture notes](docs/architecture.md).
 
 ## Project boundary
 

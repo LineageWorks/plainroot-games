@@ -38,11 +38,15 @@ whether to extend them, adapt them, or add a game-specific 2D layer. In-game
 rendering needs to support batching and predictable frame pacing; it should
 not inherit widget layout or MD3 component behavior.
 
+The initial runtime uses a small game-facing canvas that translates simple
+shapes into `plainroot-render` commands. The runtime owns the Wayland surface
+provider and Vulkan renderer adapter. Game rules receive key events, fixed
+simulation updates, and a logical-coordinate canvas; they see no Wayland or
+Vulkan types.
+
 ## Open decisions
 
-- Linux/Wayland-only first release versus multiple desktop platforms.
-- C++ game API versus a C ABI, and whether a Lua layer is a later milestone.
-- Whether window and event integration should use `plainroot-wayland` directly
-  or a small game-facing adapter.
 - Initial audio and font dependencies.
 - Asset directory layout and packaging format.
+- Whether scripting or another language binding is useful after the C++ API
+  has been exercised by multiple games.

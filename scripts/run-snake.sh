@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+project_root="$(cd -- "$script_dir/.." && pwd)"
+desktop_root="${PLAINROOT_GAMES_DESKTOP_ROOT:-$project_root/../plainroot-desktop}"
+build_root="${PLAINROOT_GAMES_BUILD_ROOT:-$project_root/build}"
+
+"$script_dir/build.sh"
+
+library_path=""
+for directory in "$desktop_root"/build/plainroot-*; do
+  [[ -d "$directory" ]] || continue
+  if [[ -n "$library_path" ]]; then
+    library_path+=:
+  fi
+  library_path+="$directory"
+done
+if [[ -n "${LD_LIBRARY_PATH:-}" ]]; then
+  library_path+="${library_path:+:}${LD_LIBRARY_PATH}"
+fi
+export LD_LIBRARY_PATH="$library_path"
+exec "$build_root/plainroot-game-snake" "$@"

@@ -4,21 +4,26 @@ This roadmap starts with a minimal 2D runtime and uses Snake and Tetris as
 working examples. Each stage should produce something playable before adding
 more general engine features.
 
-## Stage 0: agree on the first target
+## Stage 0: initial target (decided)
 
-- Choose the initial platform and window integration.
-- Choose the engine implementation/API language and whether games can be
-  scripted later.
-- Define the first release constraints: resolution/scaling, frame pacing,
-  keyboard input, audio, packaging, and supported asset formats.
-- Review which existing Plainroot libraries are stable enough to consume.
+- Target Linux/Wayland, using `plainroot-wayland` for window and input
+  lifecycle.
+- Implement the runtime and game API in C++.
+- Reuse `plainroot-render` for backend-neutral 2D draw commands and
+  `plainroot-gfx-vulkan` for Vulkan presentation.
+- Keep `plainroot-ui` and `plainroot-toolkit` out of the game loop and in-game
+  presentation path.
+- Start with logical surface coordinates, compositor-paced presentation, a
+  fixed-step simulation, and keyboard input. Audio, packaging, scripting, and
+  asset formats remain open until a game exercises those needs.
 
 ## Stage 1: runtime vertical slice
 
 - Create the buildable engine skeleton and one runnable game target.
 - Open a window, receive close and keyboard events, and maintain a fixed-step
   simulation clock.
-- Draw a background, a few rectangles, and text with predictable scaling.
+- Draw a background and simple shapes with predictable logical-coordinate
+  scaling.
 - Keep input sampling, simulation updates, and drawing as separate steps.
 
 ## Stage 2: Snake
