@@ -23,9 +23,11 @@ before there is a demonstrated need.
 - `plainroot-tetris`: a planned second game project.
 
 The first implementation targets Linux and Wayland in C++. It reuses
-`plainroot-wayland`, `plainroot-render`, and `plainroot-gfx-vulkan` from the
-neighboring `plainroot-desktop` workspace as explicit dependencies. The game
-runtime does not depend on `plainroot-ui` or `plainroot-toolkit`.
+`plainroot-wayland`, `plainroot-render`, `plainroot-gfx-vulkan`, and
+`plainroot-ui` from the neighboring `plainroot-desktop` workspace as explicit
+dependencies. The game runtime hosts `plainroot-ui` in the existing game
+window. It does not use `plainroot-toolkit` for the game loop or create a
+second application lifecycle.
 
 ## Build and run
 
@@ -46,19 +48,24 @@ Enter to restart after a collision.
 
 The engine currently provides fixed-step updates, compositor-paced drawing,
 keyboard events, rectangles, and uploaded RGBA images with sprite-sheet UVs.
-Text, audio, and the separate Tetris project are later roadmap work. Snake uses
-`plainroot-image` to decode and display its bundled sprite sheet.
+The [in-game UI roadmap](docs/in-game-ui-roadmap.md) describes the new shared
+UI adapter and the Snake start/pause/options flow. Audio and the separate
+Tetris project are later roadmap work. Snake uses `plainroot-image` to decode
+and display its bundled sprite sheet.
 
 See the [roadmap](docs/roadmap.md) and [architecture notes](docs/architecture.md).
 
 ## Project boundary
 
 This project remains independently buildable and versioned. It does not own
-desktop settings, Plainroot UI widgets, or desktop application lifecycle.
-`plainroot-toolkit` may be useful for non-game windows or settings surfaces, but
-the game loop and in-game presentation should not depend on the MD3 UI toolkit.
+desktop settings or the desktop application lifecycle. The game runtime
+depends on the reusable `plainroot-ui` widget library for in-game menus and
+controls; the engine owns only the adapter that embeds those widgets into its
+own game window and render loop. `plainroot-toolkit` remains a future option
+for host integration, not a game loop dependency.
 
 ## Documentation
 
 - [Roadmap](docs/roadmap.md)
 - [Architecture notes](docs/architecture.md)
+- [In-game UI roadmap](docs/in-game-ui-roadmap.md)
