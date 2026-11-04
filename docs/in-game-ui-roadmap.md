@@ -43,7 +43,7 @@ menu model, input bindings, or state transitions engine policy.
 ### Phase 1: engine UI adapter
 
 **Status:** Implemented; workspace build and stage succeed, and the user
-confirms the game scene is now visible with the in-game UI integration. Input,
+confirms the game scene is visible and keyboard pause/resume works. Pointer,
 resize, and remaining screen-flow checks stay in Phase 4.
 
 - Add a renderer-neutral game-facing UI host or callbacks backed by
@@ -67,8 +67,9 @@ button, respond to resize, and exit without a second window or event loop.
 
 ### Phase 2: Snake screen flow
 
-**Status:** Implemented; Start now reaches a visible game scene. Escape,
-Resume, Options, and Exit still need live interaction confirmation.
+**Status:** Implemented; the user confirms Start reaches the visible game
+scene and Escape → Pause → Resume works. Options, Back, and Exit still need
+live interaction confirmation.
 
 - Replace the immediate-play startup with a title screen containing Start,
   Options, and Exit.
