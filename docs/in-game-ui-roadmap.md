@@ -42,8 +42,9 @@ menu model, input bindings, or state transitions engine policy.
 
 ### Phase 1: engine UI adapter
 
-**Status:** Implemented and workspace build succeeds; live interaction review
-remains part of Phase 4.
+**Status:** Implemented; workspace build and stage succeed, and the user
+confirms the game scene is now visible with the in-game UI integration. Input,
+resize, and remaining screen-flow checks stay in Phase 4.
 
 - Add a renderer-neutral game-facing UI host or callbacks backed by
   `plainroot-ui`.
@@ -66,7 +67,8 @@ button, respond to resize, and exit without a second window or event loop.
 
 ### Phase 2: Snake screen flow
 
-**Status:** Implemented; live interaction review remains part of Phase 4.
+**Status:** Implemented; Start now reaches a visible game scene. Escape,
+Resume, Options, and Exit still need live interaction confirmation.
 
 - Replace the immediate-play startup with a title screen containing Start,
   Options, and Exit.
