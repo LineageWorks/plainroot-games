@@ -42,6 +42,9 @@ menu model, input bindings, or state transitions engine policy.
 
 ### Phase 1: engine UI adapter
 
+**Status:** Implemented and workspace build succeeds; live interaction review
+remains part of Phase 4.
+
 - Add a renderer-neutral game-facing UI host or callbacks backed by
   `plainroot-ui`.
 - Create and destroy the UI context with the Wayland game window.
@@ -52,7 +55,8 @@ menu model, input bindings, or state transitions engine policy.
 - Keep pointer coordinates in logical top-left UI units. Convert keysyms and
   modifiers to the stable UI event contract.
 - Re-layout on configure and scale changes. Append UI commands after world
-  commands into the same render list.
+  commands into the same render list. Keep the context-wide UI backdrop
+  transparent so game scenes remain visible behind menu and pause cards.
 - Keep all UI callbacks, context mutation, and rendering on the window thread.
 - Add a game-requested exit path without changing immediate window-close
   behavior.
@@ -61,6 +65,8 @@ menu model, input bindings, or state transitions engine policy.
 button, respond to resize, and exit without a second window or event loop.
 
 ### Phase 2: Snake screen flow
+
+**Status:** Implemented; live interaction review remains part of Phase 4.
 
 - Replace the immediate-play startup with a title screen containing Start,
   Options, and Exit.
@@ -78,8 +84,11 @@ keyboard and pointer input.
 
 ### Phase 3: Snake options and localization
 
-- Add editable, validated bindings for the four movement directions, retaining
-  a usable default if the config is absent or invalid.
+**Status:** Implemented; compiled catalog and persisted-preference behavior
+still need runtime review.
+
+- Add a UI-selectable Arrow keys or WASD movement scheme, retaining a usable
+  default if the config is absent or invalid.
 - Persist options in a Snake-owned Plainroot XDG config path; use the shared
   config API instead of inventing a new file format when the installed API is
   suitable.

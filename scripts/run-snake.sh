@@ -22,4 +22,6 @@ if [[ -n "${LD_LIBRARY_PATH:-}" ]]; then
   library_path+="${library_path:+:}${LD_LIBRARY_PATH}"
 fi
 export LD_LIBRARY_PATH="$library_path"
-exec "$build_root/plainroot-snake/plainroot-snake" "$@"
+exec "$desktop_root/scripts/run-localized.sh" \
+  "${PLAINROOT_LOCALE:-system}" "$build_root/plainroot-snake/po" \
+  "$build_root/plainroot-snake/plainroot-snake" "$@"
