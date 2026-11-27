@@ -24,6 +24,10 @@ case "$ACTION" in
   *) usage >&2; exit 2 ;;
 esac
 
+source "$ROOT_DIR/scripts/shared-scripts.sh"
+meson_lib="$(plainroot_shared_script "$ROOT_DIR" lib/meson.sh)"
+source "$meson_lib"
+
 if [[ ! "$JOBS" =~ ^[1-9][0-9]*$ ]]; then
   printf 'error: PLAINROOT_BUILD_JOBS must be a positive integer\n' >&2
   exit 2
@@ -97,13 +101,7 @@ configure_and_build() {
   done
 
   printf '\n==> Configure and build %s\n' "$project"
-  if [[ -f "$build_dir/meson-private/coredata.dat" && -f "$build_dir/build.ninja" ]]; then
-    meson configure "$build_dir" --clearcache "${MESON_ARGS[@]}"
-  elif [[ -f "$build_dir/meson-private/coredata.dat" ]]; then
-    meson setup --reconfigure "$build_dir" "$project_dir" "${MESON_ARGS[@]}"
-  else
-    meson setup "$build_dir" "$project_dir" "${MESON_ARGS[@]}"
-  fi
+  plainroot_meson_configure "$project_dir" "$build_dir" "${MESON_ARGS[@]}"
   meson compile -C "$build_dir" -j "$JOBS"
 
   if ((${#dependencies[@]})); then
@@ -135,13 +133,10 @@ build_all() {
 
 build_tree_exists() {
   local project
-  for project in "${PROJECTS[@]}"; do
-    if [[ ! -f "$BUILD_ROOT/$project/meson-private/coredata.dat" || \
-          ! -f "$BUILD_ROOT/$project/build.ninja" ]]; then
-      printf '==> Build tree is incomplete: %s needs Meson setup\n' "$project"
-      return 1
-    fi
-  done
+  if ! project="$(plainroot_meson_first_unconfigured_project "$BUILD_ROOT" "${PROJECTS[@]}")"; then
+    printf '==> Build tree is incomplete: %s needs Meson setup\n' "$project"
+    return 1
+  fi
 }
 
 stage_outputs() {

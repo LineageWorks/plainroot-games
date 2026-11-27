@@ -31,7 +31,9 @@ second application lifecycle.
 
 ## Build and run
 
-Build the desktop workspace libraries first, then run:
+Build the desktop workspace libraries and make the sibling `plainroot-scripts`
+checkout available first. Set `PLAINROOT_SCRIPTS_ROOT` to use another location.
+Then run:
 
 ```sh
 just build
