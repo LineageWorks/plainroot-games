@@ -2,7 +2,8 @@
 set -Eeuo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-DESKTOP_ROOT="${PLAINROOT_GAMES_DESKTOP_ROOT:-$ROOT_DIR/../plainroot-desktop}"
+API_ROOT="${PLAINROOT_GAMES_API_ROOT:-$ROOT_DIR/../plainroot-api}"
+API_BUILD_ROOT="${PLAINROOT_GAMES_API_BUILD_ROOT:-$API_ROOT/build}"
 BUILD_ROOT="${PLAINROOT_GAMES_BUILD_ROOT:-$ROOT_DIR/build}"
 STAGE_ROOT="${PLAINROOT_GAMES_STAGE_ROOT:-$ROOT_DIR/.stage}"
 PREFIX="${PLAINROOT_PREFIX:-/usr}"
@@ -11,7 +12,7 @@ JOBS="${PLAINROOT_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf 
 PROJECTS=(plainroot-game-engine plainroot-snake)
 
 usage() {
-  printf 'Usage: %s {build|build-if-needed|stage}\n' "${0##*/}"
+  printf 'Usage: %s {build|build-if-needed|test|stage}\n' "${0##*/}"
 }
 
 if (($# != 1)); then
@@ -20,7 +21,7 @@ if (($# != 1)); then
 fi
 ACTION="$1"
 case "$ACTION" in
-  build|build-if-needed|stage) ;;
+  build|build-if-needed|test|stage) ;;
   *) usage >&2; exit 2 ;;
 esac
 
@@ -37,7 +38,7 @@ if [[ "${PLAINROOT_REBUILD:-1}" != 0 && "${PLAINROOT_REBUILD:-1}" != 1 ]]; then
   exit 2
 fi
 
-for variable in BUILD_ROOT STAGE_ROOT; do
+for variable in API_ROOT API_BUILD_ROOT BUILD_ROOT STAGE_ROOT; do
   if [[ "${!variable}" != /* ]]; then
     printf -v "$variable" '%s/%s' "$ROOT_DIR" "${!variable}"
   fi
@@ -47,13 +48,13 @@ for variable in BUILD_ROOT STAGE_ROOT; do
   fi
 done
 
-if [[ ! -f "$DESKTOP_ROOT/plainroot-wayland/meson.build" ]]; then
-  printf 'error: plainroot-desktop workspace not found: %s\n' "$DESKTOP_ROOT" >&2
+if [[ ! -f "$API_ROOT/plainroot-wayland/meson.build" ]]; then
+  printf 'error: plainroot-api workspace not found: %s\n' "$API_ROOT" >&2
   exit 1
 fi
 
 LOCAL_PKGCONFIG_PATH=""
-for directory in "$DESKTOP_ROOT"/build/plainroot-*/meson-uninstalled; do
+for directory in "$API_BUILD_ROOT"/plainroot-*/meson-uninstalled; do
   [[ -d "$directory" ]] || continue
   LOCAL_PKGCONFIG_PATH+="${LOCAL_PKGCONFIG_PATH:+:}$directory"
 done
@@ -61,10 +62,15 @@ for project in "${PROJECTS[@]}"; do
   LOCAL_PKGCONFIG_PATH+="${LOCAL_PKGCONFIG_PATH:+:}$BUILD_ROOT/$project/meson-uninstalled"
 done
 if [[ -z "$LOCAL_PKGCONFIG_PATH" ]]; then
-  printf 'error: desktop libraries are not built; run just build in plainroot-desktop first\n' >&2
+  printf 'error: API libraries are not built; run just build in %s first\n' "$API_ROOT" >&2
   exit 1
 fi
 export PKG_CONFIG_PATH="$LOCAL_PKGCONFIG_PATH"
+LOCAL_LIBRARY_PATH=""
+for directory in "$API_BUILD_ROOT"/plainroot-* "$BUILD_ROOT"/plainroot-*; do
+  [[ -f "$directory/meson-private/coredata.dat" ]] || continue
+  LOCAL_LIBRARY_PATH+="${LOCAL_LIBRARY_PATH:+:}$directory"
+done
 
 MESON_ARGS=(
   --prefix "$PREFIX"
@@ -76,7 +82,7 @@ configure_and_build() {
   local project="$1"
   local project_dir="$ROOT_DIR/$project"
   local build_dir="$BUILD_ROOT/$project"
-  local dependency workspace_dependency pc_file dependency_info expected_build_dir
+  local dependency workspace_dependency dependency_info expected_build_dir resolved_prefix
   local -a dependencies=()
 
   if [[ ! -f "$project_dir/meson.build" ]]; then
@@ -89,13 +95,27 @@ configure_and_build() {
       "$project_dir/meson.build" | sort -u
   )
   for dependency in "${dependencies[@]}"; do
-    workspace_dependency="$DESKTOP_ROOT/build/$dependency/meson-uninstalled/$dependency-uninstalled.pc"
+    workspace_dependency="$API_BUILD_ROOT/$dependency/meson-uninstalled/$dependency-uninstalled.pc"
     if [[ "$dependency" == plainroot-game-engine ]]; then
       workspace_dependency="$BUILD_ROOT/$dependency/meson-uninstalled/$dependency-uninstalled.pc"
     fi
     if [[ ! -f "$workspace_dependency" ]]; then
       printf 'error: %s requires %s from the workspace build, but its package is missing: %s\n' \
         "$project" "$dependency" "$workspace_dependency" >&2
+      exit 1
+    fi
+    if [[ "$dependency" == plainroot-game-engine ]]; then
+      expected_build_dir="$BUILD_ROOT/$dependency"
+    else
+      expected_build_dir="$API_BUILD_ROOT/$dependency"
+    fi
+    expected_build_dir="$(cd -- "$expected_build_dir" && pwd -P)"
+    resolved_prefix="$(PKG_CONFIG_PATH="$LOCAL_PKGCONFIG_PATH" pkg-config --variable=prefix "$dependency")"
+    resolved_prefix="$(realpath -m -- "$resolved_prefix")"
+    if [[ "$resolved_prefix" != "$expected_build_dir" ]]; then
+      printf 'error: %s resolves %s from stale or foreign build metadata: %s (expected %s)\n' \
+        "$project" "$dependency" "$resolved_prefix" "$expected_build_dir" >&2
+      printf 'Refresh the owning workspace build before building Games.\n' >&2
       exit 1
     fi
   done
@@ -110,7 +130,7 @@ configure_and_build() {
       if [[ "$dependency" == plainroot-game-engine ]]; then
         workspace_dependency="$BUILD_ROOT/$dependency"
       else
-        workspace_dependency="$DESKTOP_ROOT/build/$dependency"
+        workspace_dependency="$API_BUILD_ROOT/$dependency"
       fi
       expected_build_dir="$(cd -- "$workspace_dependency" && pwd -P)"
       if ! grep -Fq "$expected_build_dir/" <<<"$dependency_info"; then
@@ -123,8 +143,8 @@ configure_and_build() {
 }
 
 build_all() {
-  printf 'Workspace: %s\nBuild tree: %s\nPrefix: %s\n' \
-    "$ROOT_DIR" "$BUILD_ROOT" "$PREFIX"
+  printf 'Workspace: %s\nBuild tree: %s\nAPI build tree: %s\nPrefix: %s\n' \
+    "$ROOT_DIR" "$BUILD_ROOT" "$API_BUILD_ROOT" "$PREFIX"
   printf 'Parallel jobs: %s\n' "$JOBS"
   for project in "${PROJECTS[@]}"; do
     configure_and_build "$project"
@@ -139,6 +159,27 @@ build_tree_exists() {
   fi
 }
 
+prepare_build() {
+  if [[ "${PLAINROOT_REBUILD:-1}" == 1 ]] || ! build_tree_exists; then
+    build_all
+  else
+    printf '==> Reusing existing Games build (PLAINROOT_REBUILD=0)\n'
+  fi
+}
+
+test_all() {
+  prepare_build
+  export LD_LIBRARY_PATH="$LOCAL_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  local project status=0
+  for project in "${PROJECTS[@]}"; do
+    printf '\n==> Test %s\n' "$project"
+    if ! meson test --no-rebuild -C "$BUILD_ROOT/$project" --print-errorlogs; then
+      status=1
+    fi
+  done
+  return "$status"
+}
+
 stage_outputs() {
   local project
   for project in "${PROJECTS[@]}"; do
@@ -149,19 +190,10 @@ stage_outputs() {
 
 case "$ACTION" in
   build) build_all ;;
-  build-if-needed)
-    if [[ "${PLAINROOT_REBUILD:-1}" == 1 ]] || ! build_tree_exists; then
-      build_all
-    else
-      printf '==> Reusing existing workspace build (PLAINROOT_REBUILD=0)\n'
-    fi
-    ;;
+  build-if-needed) prepare_build ;;
+  test) test_all ;;
   stage)
-    if [[ "${PLAINROOT_REBUILD:-1}" == 1 ]] || ! build_tree_exists; then
-      build_all
-    else
-      printf '==> Reusing existing workspace build (PLAINROOT_REBUILD=0)\n'
-    fi
+    prepare_build
     stage_outputs
     ;;
 esac

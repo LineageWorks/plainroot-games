@@ -24,29 +24,37 @@ before there is a demonstrated need.
 
 The first implementation targets Linux and Wayland in C++. It reuses
 `plainroot-wayland`, `plainroot-render`, `plainroot-gfx-vulkan`, and
-`plainroot-ui` from the neighboring `plainroot-desktop` workspace as explicit
+`plainroot-ui` from the neighboring `plainroot-api` workspace as explicit
 dependencies. The game runtime hosts `plainroot-ui` in the existing game
 window. It does not use `plainroot-toolkit` for the game loop or create a
 second application lifecycle.
 
 ## Build and run
 
-Build the desktop workspace libraries and make the sibling `plainroot-scripts`
-checkout available first. Set `PLAINROOT_SCRIPTS_ROOT` to use another location.
-Then run:
+Build the API workspace libraries first, and make the sibling
+`plainroot-scripts` checkout available. Set `PLAINROOT_SCRIPTS_ROOT` to use
+another location. Then run:
 
 ```sh
 just build
+just test
 just stage
 just run-snake
 ```
 
-The workspace uses the sibling `plainroot-desktop/build` tree by default. Set
-`PLAINROOT_GAMES_DESKTOP_ROOT`, `PLAINROOT_GAMES_BUILD_ROOT`, or
-`PLAINROOT_GAMES_STAGE_ROOT` to override the desktop workspace, game build, or
-staged install directory. `just stage` installs to `.stage/usr` without
-modifying the host system. Snake moves with the arrow keys; press Space or
-Enter to restart after a collision.
+The workspace consumes the sibling `plainroot-api/build` tree and keeps its own
+build and stage trees. Set `PLAINROOT_GAMES_API_ROOT`,
+`PLAINROOT_GAMES_API_BUILD_ROOT`, `PLAINROOT_GAMES_BUILD_ROOT`, or
+`PLAINROOT_GAMES_STAGE_ROOT` to override them. `just stage` installs game
+artifacts under `.stage/usr` without modifying the host system. Snake moves
+with the arrow keys; press Space or Enter to restart after a collision.
+Before configuration, the workspace verifies that each Plainroot package's
+metadata points into the selected API build tree; stale or host-installed
+Plainroot packages are rejected.
+
+Use `just status` to inspect this root and its component pins, `just update`
+with `PLAINROOT_UPDATE_REPOS=1` to update submodules, and `just push` to publish
+eligible local commits.
 
 The engine currently provides fixed-step updates, compositor-paced drawing,
 keyboard events, rectangles, and uploaded RGBA images with sprite-sheet UVs.

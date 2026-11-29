@@ -5,16 +5,18 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 project_root="$(cd -- "$script_dir/.." && pwd)"
 source "$script_dir/shared-scripts.sh"
 locale_runner="$(plainroot_shared_script "$project_root" bin/run-localized)"
-desktop_root="${PLAINROOT_GAMES_DESKTOP_ROOT:-$project_root/../plainroot-desktop}"
+api_root="${PLAINROOT_GAMES_API_ROOT:-$project_root/../plainroot-api}"
+api_build_root="${PLAINROOT_GAMES_API_BUILD_ROOT:-$api_root/build}"
 build_root="${PLAINROOT_GAMES_BUILD_ROOT:-$project_root/build}"
-[[ "$desktop_root" == /* ]] || desktop_root="$project_root/$desktop_root"
+[[ "$api_root" == /* ]] || api_root="$project_root/$api_root"
+[[ "$api_build_root" == /* ]] || api_build_root="$project_root/$api_build_root"
 [[ "$build_root" == /* ]] || build_root="$project_root/$build_root"
 
 "$script_dir/workspace.sh" build-if-needed
 
 library_path=""
-for directory in "$desktop_root"/build/plainroot-*; do
-  [[ -d "$directory" ]] || continue
+for directory in "$api_build_root"/plainroot-* "$build_root"/plainroot-*; do
+  [[ -f "$directory/meson-private/coredata.dat" ]] || continue
   if [[ -n "$library_path" ]]; then
     library_path+=:
   fi
