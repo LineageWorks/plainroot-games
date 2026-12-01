@@ -1,5 +1,6 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+locale := env_var_or_default("PLAINROOT_LOCALE", "system")
 shared_scripts := env_var_or_default("PLAINROOT_SCRIPTS_ROOT", "../plainroot-scripts")
 
 [group("help")]
@@ -20,7 +21,7 @@ stage:
 
 [group("apps")]
 run-snake:
-    ./scripts/run-snake.sh
+    PLAINROOT_LOCALE={{quote(locale)}} ./scripts/run-snake.sh
 
 [group("repos")]
 update:

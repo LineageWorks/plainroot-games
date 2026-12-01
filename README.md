@@ -40,6 +40,7 @@ just build
 just test
 just stage
 just run-snake
+just --set locale he run-snake
 ```
 
 The workspace consumes the sibling `plainroot-api/build` tree and keeps its own
