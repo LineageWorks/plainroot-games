@@ -25,7 +25,7 @@ bindings="$toolchain/godot-cpp"
 editor="${PLAINROOT_GODOT:-$toolchain/$editor_name}"
 
 usage() {
-    printf 'Usage: %s {build|stage|run [--fullscreen] [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo}\n' "${0##*/}"
+    printf 'Usage: %s {build|stage|run [--fullscreen] [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
 }
 
 download_release() {
@@ -41,11 +41,7 @@ download_release() {
     }
 }
 
-prepare() {
-    if [[ ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then
-        printf 'error: PLAINROOT_BUILD_JOBS must be a positive integer\n' >&2
-        return 2
-    fi
+prepare_editor() {
     mkdir -p -- "$toolchain"
     if [[ ! -x "$editor" && -z "${PLAINROOT_GODOT:-}" ]]; then
         download_release "$editor_name.zip" "$editor_sha"
@@ -55,6 +51,14 @@ prepare() {
         printf 'error: no Godot editor executable at %s\n' "$editor" >&2
         return 1
     fi
+}
+
+prepare() {
+    if [[ ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then
+        printf 'error: PLAINROOT_BUILD_JOBS must be a positive integer\n' >&2
+        return 2
+    fi
+    prepare_editor
     if [[ ! -d "$bindings/.git" ]]; then
         git init -q "$bindings"
     fi
@@ -170,6 +174,67 @@ build_demo() {
     build_editor --headless --path "$bridge/demo" --editor --import
 }
 
+check_wayland() (
+    local mode="$1" run_dir scenario trace
+    local startup_ok=0 runtime_ok=0
+    local flags=()
+    prepare_editor
+    run_dir="$(mktemp -d "$build/godot-wayland.XXXXXX")"
+    mkdir -p -- "$run_dir"/{project,config,data,cache}
+    cp -- "$root/tests/godot-wayland/"{project.godot,window_modes.gd} "$run_dir/project/"
+    export XDG_CONFIG_HOME="$run_dir/config" XDG_DATA_HOME="$run_dir/data"
+    export XDG_CACHE_HOME="$run_dir/cache" WAYLAND_DEBUG=client
+    unset DISPLAY
+    ulimit -c 0
+    printf 'Godot %s\nWayland traces: %s\n' "$("$editor" --version)" "$run_dir"
+
+    for scenario in startup-fullscreen runtime-fullscreen runtime-minimize; do
+        trace="$run_dir/$scenario.log"
+        flags=()
+        if [[ "$scenario" == startup-fullscreen ]]; then
+            flags+=(--fullscreen)
+        fi
+        if ! timeout --kill-after=3s 15s "$editor" --display-driver wayland --audio-driver Dummy \
+            --path "$run_dir/project" --script res://window_modes.gd \
+            "${flags[@]}" -- "$scenario" > "$trace" 2>&1; then
+            printf 'error: %s probe failed. See %s\n' "$scenario" "$trace" >&2
+            return 1
+        fi
+        if ! grep -E "^PROBE $scenario initial driver=Wayland " "$trace" ||
+            ! grep -E "^PROBE $scenario final driver=Wayland " "$trace"; then
+            printf 'error: %s probe did not report both Wayland states\n' "$scenario" >&2
+            return 1
+        fi
+        grep -E -- '-> xdg_toplevel#[0-9]+\.(set_fullscreen|unset_fullscreen|unset_maximized|set_minimized)\(' "$trace" || true
+        case "$scenario" in
+            startup-fullscreen|runtime-fullscreen)
+                if grep -q "^PROBE $scenario final driver=Wayland mode=fullscreen " "$trace" &&
+                    grep -Eq -- '-> xdg_toplevel#[0-9]+\.set_fullscreen\(' "$trace"; then
+                    printf '%s confirmed\n' "$scenario"
+                    if [[ "$scenario" == startup-fullscreen ]]; then
+                        startup_ok=1
+                    else
+                        runtime_ok=1
+                    fi
+                else
+                    printf '%s transition unconfirmed\n' "$scenario"
+                fi
+                ;;
+            runtime-minimize)
+                if grep -Eq -- '-> xdg_toplevel#[0-9]+\.set_minimized\(' "$trace"; then
+                    printf 'runtime-minimize request sent\n'
+                else
+                    printf 'runtime-minimize request absent\n'
+                fi
+                ;;
+        esac
+    done
+    if [[ "$startup_ok" != 1 || ( "$mode" == strict && "$runtime_ok" != 1 ) ]]; then
+        printf 'error: fullscreen qualification failed\n' >&2
+        return 1
+    fi
+)
+
 case "${1:-}" in
     build)
         [[ "$#" == 1 ]] || { usage >&2; exit 2; }
@@ -204,6 +269,11 @@ case "${1:-}" in
         prepare
         build_project
         exec "$editor" --path "$project" --display-driver wayland "${window_args[@]}" -- "$@"
+        ;;
+    check-wayland)
+        check_mode="${2:-report}"
+        [[ "$#" -le 2 && ( "$check_mode" == report || "$check_mode" == strict ) ]] || { usage >&2; exit 2; }
+        check_wayland "$check_mode"
         ;;
     *) usage >&2; exit 2 ;;
 esac

@@ -20,6 +20,10 @@ build-snake-godot:
 test:
     ./scripts/workspace.sh test
 
+[group("tests")]
+check-godot-wayland mode="report":
+    ./scripts/godot-pilot.sh check-wayland {{quote(mode)}}
+
 [group("staged")]
 stage:
     ./scripts/workspace.sh stage

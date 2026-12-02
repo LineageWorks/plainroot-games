@@ -86,6 +86,28 @@ limitations. Starting with `--fullscreen` worked. Keep the game windowed
 by default and track the two runtime behaviors in
 [Plainroot Games #1](https://github.com/LineageWorks/plainroot-games/issues/1).
 
+The window-mode check can run from a native Wayland session without
+building the games or their extensions.
+
+```sh
+just check-godot-wayland
+just check-godot-wayland strict
+PLAINROOT_GODOT=/path/to/godot just check-godot-wayland
+```
+
+The default report requires a working startup fullscreen transition and
+records the two runtime results. Strict mode also requires a successful
+runtime fullscreen transition. The minimize result records whether Godot
+sent the Wayland request. Hyprland can omit minimize from its advertised
+capabilities, so minimize remains informational. The command prints the
+Godot version and saves each protocol trace in a separate log under the
+Games build tree.
+
+On the pinned RC1, runtime fullscreen from the maximized state only sent
+`unset_maximized`. Godot checks for a windowed state after that request
+before sending the target mode. This matches the existing report in
+[Godot #121457](https://github.com/godotengine/godot/issues/121457).
+
 ## 6. Verify 3D and decide the legacy engine's role
 
 ```sh
