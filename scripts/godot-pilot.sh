@@ -96,8 +96,7 @@ build_project() {
         printf '%s\n' "$configure_key" > "$native/.plainroot-configure"
     fi
     cmake --build "$build/snake-godot-native" --parallel "$jobs"
-    mkdir -p -- "$project/assets" "$project/locale"
-    cp -- "$project/../assets/snake_sheet.png" "$project/assets/"
+    mkdir -p -- "$project/locale"
     local locale
     for locale in "${snake_locales[@]}"; do
         cp -- "$project/../po/$locale.po" "$project/locale/"
@@ -105,12 +104,15 @@ build_project() {
     cmake --install "$build/snake-godot-native" --prefix "$project"
     refresh_export_libraries "$project"
     build_editor --headless --path "$project" --editor --import
+    touch -- "$native/.plainroot-imported"
 }
 
 snake_build_exists() {
     local locale library
-    [[ -f "$build/snake-godot-native/build.ninja" &&
-        -f "$project/.godot/extension_list.cfg" && -f "$project/assets/snake_sheet.png" &&
+    [[ -f "$build/snake-godot-native/.plainroot-imported" &&
+        -f "$build/snake-godot-native/build.ninja" &&
+        -f "$project/.godot/extension_list.cfg" && -f "$project/assets/atlas.json" &&
+        -f "$project/assets/dark/atlas.png.import" && -f "$project/assets/light/atlas.png.import" &&
         -f "$project/plainroot.gdextension" && -f "$project/pause_overlay.gd" ]] || return 1
     for library in libplainroot_snake_godot.so libplainroot_godot.so "${runtime_libraries[@]}"; do
         [[ -f "$project/bin/$library" ]] || return 1
