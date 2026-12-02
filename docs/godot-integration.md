@@ -1,8 +1,11 @@
 # Godot integration
 
-Godot is the Plainroot Games engine for Linux and Wayland and the default
-runtime for Snake. The old C++ host is available in the Snake repository's
-history. The separate `plainroot-game-engine` repository remains a reference.
+Godot is the Plainroot Games engine for Linux and Wayland and the runtime for
+Snake. The separate [`plainroot-game-engine`](https://github.com/LineageWorks/plainroot-game-engine)
+repository is deprecated and retained as a historical reference. The original
+C++ host is available in the Snake repository's history. Snake's C++ board
+model continues as a game-specific GDExtension. New games use Godot and can
+share preferences and theme integration through `plainroot-godot`.
 
 ## 1. Pin the toolchain
 
@@ -122,5 +125,4 @@ test checked visible moving geometry, the changed material color, and the
 saved preference.
 
 The Godot 4.8 stable qualification and the runtime window-mode issue remain
-release follow-ups. New games use Godot and can share behavior through
-`plainroot-godot`.
+release follow-ups.

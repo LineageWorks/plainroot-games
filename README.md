@@ -11,8 +11,9 @@ GDExtensions.
 - `plainroot-godot` provides shared preferences and theme tokens. It also
   contains a small 3D integration demo.
 
-The [original C++ engine](https://github.com/LineageWorks/plainroot-game-engine)
-is a historical reference. The Games workspace uses Godot for Snake.
+[`plainroot-game-engine`](https://github.com/LineageWorks/plainroot-game-engine)
+is deprecated and retained as a historical reference. Games use Godot for
+2D and 3D, with `plainroot-godot` for shared Plainroot integration.
 
 ## Build and run
 
@@ -52,6 +53,6 @@ update them.
 ## Documentation
 
 - [Godot integration, export, and Wayland checks](docs/godot-integration.md)
-- [Games roadmap](docs/roadmap.md)
+- [Historical roadmap for the original runtime](docs/roadmap.md)
 - [Original runtime architecture](docs/architecture.md)
 - [Original runtime UI roadmap](docs/in-game-ui-roadmap.md)
