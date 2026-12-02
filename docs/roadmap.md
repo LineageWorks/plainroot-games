@@ -1,7 +1,7 @@
 # Plainroot Games Roadmap
 
-The [Godot integration pilot](godot-integration.md) records the direction
-for future 2D and 3D games. This roadmap records the original C++ runtime
+The [Godot integration](godot-integration.md) records the active engine
+for 2D and 3D games. This roadmap records the original C++ runtime
 and the work that produced the native Snake reference.
 
 ## Stage 0: initial target (decided)

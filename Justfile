@@ -12,9 +12,7 @@ default:
 build:
     ./scripts/workspace.sh build
 
-[group("build")]
-build-snake-godot:
-    ./scripts/godot-pilot.sh build
+alias build-snake-godot := build
 
 [group("tests")]
 test:
@@ -27,11 +25,8 @@ check-godot-wayland mode="report":
 [group("staged")]
 stage:
     ./scripts/workspace.sh stage
-    if [[ "${PLAINROOT_STAGE_GODOT:-0}" == 1 ]]; then ./scripts/godot-pilot.sh stage; fi
 
-[group("staged")]
-stage-snake-godot:
-    ./scripts/godot-pilot.sh stage
+alias stage-snake-godot := stage
 
 [group("staged")]
 stage-godot-demo:
@@ -39,11 +34,9 @@ stage-godot-demo:
 
 [group("apps")]
 run-snake:
-    ./scripts/run-snake.sh
+    ./scripts/run-snake.sh {{godot_window_flag}}
 
-[group("apps")]
-run-snake-godot:
-    ./scripts/godot-pilot.sh run {{godot_window_flag}}
+alias run-snake-godot := run-snake
 
 [group("apps")]
 run-godot-demo:

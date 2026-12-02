@@ -1,5 +1,8 @@
 # In-Game UI Roadmap
 
+This is the roadmap for the original C++ runtime. The current Godot
+menu and theme design is in [Godot integration](godot-integration.md).
+
 This document covers the shared menu and overlay path for games in
 `plainroot-games`, beginning with Snake. The engine remains a game runtime;
 desktop application lifecycle is not pulled into the game loop.

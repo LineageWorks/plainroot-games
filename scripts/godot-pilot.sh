@@ -23,9 +23,12 @@ bindings_revision=327ba4aadfd28837d46d7524e8e69283b9af0c62
 toolchain="$build/godot-toolchain"
 bindings="$toolchain/godot-cpp"
 editor="${PLAINROOT_GODOT:-$toolchain/$editor_name}"
+snake_locales=(de ru ar he)
+runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-i18n.so.0
+    libplainroot-render.so.0 libplainroot-ui.so.0)
 
 usage() {
-    printf 'Usage: %s {build|stage|run [--fullscreen] [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
+    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
 }
 
 download_release() {
@@ -95,11 +98,54 @@ build_project() {
     cmake --build "$build/snake-godot-native" --parallel "$jobs"
     mkdir -p -- "$project/assets" "$project/locale"
     cp -- "$project/../assets/snake_sheet.png" "$project/assets/"
-    cp -- "$project/../po/"{de,ru,ar,he}.po "$project/locale/"
+    local locale
+    for locale in "${snake_locales[@]}"; do
+        cp -- "$project/../po/$locale.po" "$project/locale/"
+    done
     cmake --install "$build/snake-godot-native" --prefix "$project"
     refresh_export_libraries "$project"
     build_editor --headless --path "$project" --editor --import
 }
+
+snake_build_exists() {
+    local locale library
+    [[ -f "$build/snake-godot-native/build.ninja" &&
+        -f "$project/.godot/extension_list.cfg" && -f "$project/assets/snake_sheet.png" &&
+        -f "$project/plainroot.gdextension" && -f "$project/pause_overlay.gd" ]] || return 1
+    for library in libplainroot_snake_godot.so libplainroot_godot.so "${runtime_libraries[@]}"; do
+        [[ -f "$project/bin/$library" ]] || return 1
+    done
+    for locale in "${snake_locales[@]}"; do
+        [[ -f "$project/locale/$locale.po" ]] || return 1
+    done
+}
+
+prepare_snake() {
+    case "${PLAINROOT_REBUILD:-1}" in
+        0)
+            if snake_build_exists; then
+                printf '==> Reusing existing Godot Snake build (PLAINROOT_REBUILD=0)\n'
+                return
+            fi
+            ;;
+        1) ;;
+        *) printf 'error: PLAINROOT_REBUILD must be 0 or 1\n' >&2; return 2 ;;
+    esac
+    build_project
+}
+
+test_project() (
+    local test_data
+    test_data="$(mktemp -d)"
+    trap 'rm -rf -- "$test_data"' EXIT
+    export XDG_CONFIG_HOME="$test_data/config" XDG_DATA_HOME="$test_data/data"
+    export XDG_CACHE_HOME="$test_data/cache"
+    mkdir -p -- "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+    unset PLAINROOT_GODOT_PROBE_FONT
+    ulimit -c 0
+    timeout --kill-after=3s 30s "$editor" --headless --language en --path "$project" \
+        --script "$project/../tests/godot-smoke.gd"
+)
 
 build_editor() (
     local data="$build/godot-export-data"
@@ -114,8 +160,7 @@ refresh_export_libraries() {
     for dep in plainroot-config plainroot-core plainroot-i18n plainroot-render plainroot-ui; do
         meson install -C "$api_build/$dep" --no-rebuild --destdir "$stage" --quiet
     done
-    for name in libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-i18n.so.0 \
-        libplainroot-render.so.0 libplainroot-ui.so.0; do
+    for name in "${runtime_libraries[@]}"; do
         file="$(find "$stage" -name "$name" -print -quit)"
         if [[ ! -f "$file" ]]; then
             printf 'error: missing staged API library %s\n' "$name" >&2
@@ -126,7 +171,7 @@ refresh_export_libraries() {
 }
 
 stage_project() {
-    local target="$1" name="$2"
+    local target="$1" name="$2" launcher_alias="${3:-}"
     local stage="${PLAINROOT_GAMES_STAGE_ROOT:-$root/.stage}"
     local prefix="${PLAINROOT_PREFIX:-/usr}"
     local templates="$toolchain/templates"
@@ -156,6 +201,9 @@ stage_project() {
         --export-release "Linux" "$output/$name"
     [[ -x "$output/$name" && -f "$output/$name.pck" ]]
     ln -sfnT -- "../lib/plainroot/games/$name/$name" "$stage$prefix/bin/$name"
+    if [[ -n "$launcher_alias" ]]; then
+        ln -sfnT -- "$name" "$stage$prefix/bin/$launcher_alias"
+    fi
 }
 
 build_demo() {
@@ -241,11 +289,14 @@ case "${1:-}" in
         prepare
         build_project
         ;;
-    stage)
+    build-if-needed|test|stage)
         [[ "$#" == 1 ]] || { usage >&2; exit 2; }
         prepare
-        build_project
-        stage_project "$project" plainroot-snake-godot
+        prepare_snake
+        case "$1" in
+            test) test_project ;;
+            stage) stage_project "$project" plainroot-snake plainroot-snake-godot ;;
+        esac
         ;;
     stage-demo)
         [[ "$#" == 1 ]] || { usage >&2; exit 2; }
@@ -261,14 +312,19 @@ case "${1:-}" in
         ;;
     run)
         shift
-        window_args=()
+        engine_args=()
         if [[ "${1:-}" == --fullscreen ]]; then
-            window_args+=(--fullscreen)
+            engine_args+=(--fullscreen)
             shift
         fi
+        case "${PLAINROOT_LOCALE:-system}" in
+            system) ;;
+            en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
+            *) printf 'error: unsupported Snake locale: %s\n' "$PLAINROOT_LOCALE" >&2; exit 2 ;;
+        esac
         prepare
-        build_project
-        exec "$editor" --path "$project" --display-driver wayland "${window_args[@]}" -- "$@"
+        prepare_snake
+        exec "$editor" --path "$project" --display-driver wayland "${engine_args[@]}" -- "$@"
         ;;
     check-wayland)
         check_mode="${2:-report}"

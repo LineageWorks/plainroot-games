@@ -1,14 +1,12 @@
-# Godot integration pilot
+# Godot integration
 
-Use Godot for new Plainroot 2D and 3D game development on Linux and Wayland.
-Keep Snake's existing C++ executable and `plainroot-game-engine` as a
-working reference. Develop Snake's Godot port on the `godot-pilot` branch.
-Promote it to the default Snake launcher after qualifying the stable Godot
-release and confirming the window behavior required by shipped games.
+Godot is the Plainroot Games engine for Linux and Wayland and the default
+runtime for Snake. The old C++ host is available in the Snake repository's
+history. The separate `plainroot-game-engine` repository remains a reference.
 
 ## 1. Pin the toolchain
 
-The pilot uses the official Godot `4.8.rc1.official.7c97c2977` editor, the
+The workspace uses the official Godot `4.8.rc1.official.7c97c2977` editor, the
 matching Linux x86-64 release template, and
 `godot-cpp` at `327ba4aadfd28837d46d7524e8e69283b9af0c62`. The Just helper
 downloads the editor and template archives and verifies their SHA-256
@@ -25,12 +23,12 @@ API, and recorded checksums together when qualifying another baseline.
 
 ## 2. Keep Snake rules in C++
 
-The native executable and the Godot GDExtension compile the same C++ board
-model. The model owns fixed-step movement, turn validation, food placement,
+The Snake GDExtension compiles the existing C++ board model.
+The model owns fixed-step movement, turn validation, food placement,
 collision, score, and elapsed play time. Godot owns scene layout, sprite
-drawing, windowing, input, and menus. The Godot board uses the existing
-sprite atlas. The two hosts share the existing movement and language
-preferences file. The Godot host supports live switching among English,
+drawing, windowing, input, and menus. The game uses the existing sprite
+atlas and retains the original movement and language preferences file.
+The Godot host supports live switching among English,
 German, Russian, Arabic, and Hebrew, with RTL menu layout for Arabic and
 Hebrew. Movement directions remain relative to the game board.
 
@@ -66,16 +64,16 @@ behavior needs its own verification.
 From the Games root, with the sibling Plainroot API libraries built:
 
 ```sh
-just build-snake-godot
-just run-snake-godot
-just stage-snake-godot
-.stage/usr/bin/plainroot-snake-godot
+just build
+just test
+just run-snake
+just stage
+.stage/usr/bin/plainroot-snake
 ```
 
-`PLAINROOT_STAGE_GODOT=1 just stage` adds the Godot Snake executable to the
-standard Games stage. The launcher resolves the executable, adjacent
-`.pck`, and extension libraries in the stage tree. The staged game was
-verified with the API build library path and X11 display removed.
+The launcher resolves the Godot executable, adjacent `.pck`, and extension
+libraries in the stage tree. The staged game was verified with the API build
+library path and X11 display removed.
 
 The native Wayland Snake run exercised Start, pause and resume, Options,
 both movement schemes, all five locales, game over, restart, and Exit. In
@@ -108,7 +106,7 @@ On the pinned RC1, runtime fullscreen from the maximized state only sent
 before sending the target mode. This matches the existing report in
 [Godot #121457](https://github.com/godotengine/godot/issues/121457).
 
-## 6. Verify 3D and decide the legacy engine's role
+## 6. Verify 3D
 
 ```sh
 just run-godot-demo
@@ -122,8 +120,6 @@ ran with native Wayland and Vulkan Forward+ on a GeForce MX250. The source
 test checked visible moving geometry, the changed material color, and the
 saved preference.
 
-Keep `plainroot-game-engine` and the current native Snake recipe available
-for maintenance and comparison. Direct new game development to Godot and
-extract reusable behavior into `plainroot-godot` when another consumer can
-exercise it. Treat stable engine qualification and the open window-mode
-issue as the next checkpoints before promoting the Godot Snake launcher.
+The Godot 4.8 stable qualification and the runtime window-mode issue remain
+release follow-ups. New games use Godot and can share behavior through
+`plainroot-godot`.

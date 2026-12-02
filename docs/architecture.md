@@ -1,8 +1,8 @@
 # Plainroot Games Architecture Notes
 
-These notes describe the original C++ runtime used by native Snake. The
-[Godot integration pilot](godot-integration.md) describes the selected
-architecture for new games and the shared Plainroot extension.
+These historical notes describe the C++ runtime used by the first version
+of Snake. [Godot integration](godot-integration.md) describes the current
+engine and the shared Plainroot extension.
 
 ## Ownership
 
