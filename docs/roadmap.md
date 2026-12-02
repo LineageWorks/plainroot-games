@@ -1,8 +1,8 @@
 # Plainroot Games Roadmap
 
-This workspace develops a 2D runtime alongside separate, first-class game
-projects. Each stage should leave a playable game and a clear reusable engine
-boundary.
+The [Godot integration pilot](godot-integration.md) records the direction
+for future 2D and 3D games. This roadmap records the original C++ runtime
+and the work that produced the native Snake reference.
 
 ## Stage 0: initial target (decided)
 
@@ -89,21 +89,21 @@ world commands in the same window and frame.
   spacing, and component shapes. Preserve game-specific art and world
   rendering; this is not a requirement to redesign game art as widgets.
 
-## Stage 4: the plainroot-tetris project
+## Future game: the plainroot-tetris project
 
 - Implement a board, piece rotation, lock delay or immediate locking, line
   clearing, score, pause, and restart.
 - Validate key repeat and edge-triggered actions such as rotate and hard drop.
-- Use the game to evaluate sprite/shape batching and timing behavior.
+- Use the game to exercise Godot input, sprite batching, and timing behavior.
 
-## Stage 5: proven 2D features
+## Original runtime follow-up ideas
 
 Add only features demonstrated by the games developed in this workspace or a
 concrete next game:
 sprite sheets, animation, gamepad actions, audio effects, tile maps, simple
 collision helpers, and save data.
 
-## Stage 6: tools and scripting
+## Original runtime tools and scripting ideas
 
 Evaluate Lua scripting, hot reload, and a visual editor after the runtime and
 content model have been exercised by multiple games. Keep these tools optional

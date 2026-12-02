@@ -1,8 +1,8 @@
 # Plainroot Games Architecture Notes
 
-These are starting constraints, not a frozen API design. The first playable
-game projects will validate the boundaries before the engine is split into
-many libraries.
+These notes describe the original C++ runtime used by native Snake. The
+[Godot integration pilot](godot-integration.md) describes the selected
+architecture for new games and the shared Plainroot extension.
 
 ## Ownership
 

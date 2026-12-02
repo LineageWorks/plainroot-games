@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+project="$root/plainroot-snake/godot"
+bridge="$root/plainroot-godot"
+build="${PLAINROOT_GAMES_BUILD_ROOT:-$root/build}"
+api="${PLAINROOT_GAMES_API_ROOT:-$root/../plainroot-api}"
+api_build="${PLAINROOT_GAMES_API_BUILD_ROOT:-$api/build}"
+jobs="${PLAINROOT_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN)}"
+for variable in build api_build; do
+    if [[ "${!variable}" != /* ]]; then
+        printf -v "$variable" '%s/%s' "$root" "${!variable}"
+    fi
+done
+
+release=4.8-rc1
+editor_name="Godot_v${release}_linux.x86_64"
+templates_sha=eacde194977d101849d283f58bae8cdabbf138eebf010c7d6ef265f9682be134
+editor_sha=6c388a62dc899d1cf37334fd28733d4277aeea99d71918b9a5810af50cd38eba
+templates_archive="Godot_v${release}_export_templates.tpz"
+bindings_revision=327ba4aadfd28837d46d7524e8e69283b9af0c62
+toolchain="$build/godot-toolchain"
+bindings="$toolchain/godot-cpp"
+editor="${PLAINROOT_GODOT:-$toolchain/$editor_name}"
+
+usage() {
+    printf 'Usage: %s {build|stage|run [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo}\n' "${0##*/}"
+}
+
+download_release() {
+    local file="$1" checksum="$2" url="https://github.com/godotengine/godot-builds/releases/download"
+    if [[ ! -f "$toolchain/$file" ]]; then
+        curl --fail --location --retry 2 --silent --show-error \
+            --output "$toolchain/$file.part" "$url/$release/$file"
+        mv -- "$toolchain/$file.part" "$toolchain/$file"
+    fi
+    printf '%s  %s\n' "$checksum" "$toolchain/$file" | sha256sum --check --status || {
+        printf 'error: checksum mismatch for %s\n' "$toolchain/$file" >&2
+        return 1
+    }
+}
+
+prepare() {
+    if [[ ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then
+        printf 'error: PLAINROOT_BUILD_JOBS must be a positive integer\n' >&2
+        return 2
+    fi
+    mkdir -p -- "$toolchain"
+    if [[ ! -x "$editor" && -z "${PLAINROOT_GODOT:-}" ]]; then
+        download_release "$editor_name.zip" "$editor_sha"
+        unzip -qo "$toolchain/$editor_name.zip" "$editor_name" -d "$toolchain"
+    fi
+    if [[ ! -x "$editor" ]]; then
+        printf 'error: no Godot editor executable at %s\n' "$editor" >&2
+        return 1
+    fi
+    if [[ ! -d "$bindings/.git" ]]; then
+        git init -q "$bindings"
+    fi
+    if [[ "$(git -C "$bindings" rev-parse --verify HEAD 2>/dev/null || true)" != "$bindings_revision" ]]; then
+        git -C "$bindings" fetch -q --depth 1 https://github.com/godotengine/godot-cpp.git "$bindings_revision"
+        git -C "$bindings" switch --quiet --detach "$bindings_revision"
+    fi
+
+    local pc_dirs="" lib_dirs="" directory
+    for directory in "$api_build"/plainroot-*; do
+        [[ -d "$directory/meson-uninstalled" ]] || continue
+        pc_dirs+="${pc_dirs:+:}$directory/meson-uninstalled"
+        lib_dirs+="${lib_dirs:+:}$directory"
+    done
+    if [[ -z "$pc_dirs" ]]; then
+        printf 'error: Plainroot API build packages are missing under %s\n' "$api_build" >&2
+        return 1
+    fi
+    export PKG_CONFIG_PATH="$pc_dirs"
+    export LD_LIBRARY_PATH="$lib_dirs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+}
+
+build_project() {
+    local native="$build/snake-godot-native"
+    local configure_key
+    configure_key="$(printf '%s\n' "$project" "$bridge" "$bindings" "$bindings_revision" "$PKG_CONFIG_PATH" |
+        sha256sum | cut -d' ' -f1)"
+    if [[ ! -f "$native/build.ninja" || "$(cat "$native/.plainroot-configure" 2>/dev/null || true)" != "$configure_key" ]]; then
+        cmake -S "$project/native" -B "$native" -G Ninja \
+            -D CMAKE_BUILD_TYPE=Release -D GODOT_CPP_DIR="$bindings" \
+            -D PLAINROOT_GODOT_DIR="$bridge"
+        printf '%s\n' "$configure_key" > "$native/.plainroot-configure"
+    fi
+    cmake --build "$build/snake-godot-native" --parallel "$jobs"
+    mkdir -p -- "$project/assets" "$project/locale"
+    cp -- "$project/../assets/snake_sheet.png" "$project/assets/"
+    cp -- "$project/../po/"{de,ru,ar,he}.po "$project/locale/"
+    cmake --install "$build/snake-godot-native" --prefix "$project"
+    refresh_export_libraries "$project"
+    build_editor --headless --path "$project" --editor --import
+}
+
+build_editor() (
+    local data="$build/godot-export-data"
+    ulimit -c 0
+    export XDG_CONFIG_HOME="$data/config" XDG_DATA_HOME="$data" XDG_CACHE_HOME="$data/cache"
+    mkdir -p -- "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+    exec "$editor" "$@"
+)
+
+refresh_export_libraries() {
+    local target="$1" stage="$build/godot-api-stage" dep name file
+    for dep in plainroot-config plainroot-core plainroot-i18n plainroot-render plainroot-ui; do
+        meson install -C "$api_build/$dep" --no-rebuild --destdir "$stage" --quiet
+    done
+    for name in libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-i18n.so.0 \
+        libplainroot-render.so.0 libplainroot-ui.so.0; do
+        file="$(find "$stage" -name "$name" -print -quit)"
+        if [[ ! -f "$file" ]]; then
+            printf 'error: missing staged API library %s\n' "$name" >&2
+            return 1
+        fi
+        install -m 0644 -- "$file" "$target/bin/$name"
+    done
+}
+
+stage_project() {
+    local target="$1" name="$2"
+    local stage="${PLAINROOT_GAMES_STAGE_ROOT:-$root/.stage}"
+    local prefix="${PLAINROOT_PREFIX:-/usr}"
+    local templates="$toolchain/templates"
+    local output data
+    [[ "$stage" == /* ]] || stage="$root/$stage"
+    if [[ "$stage" == / || "$prefix" != /* ]]; then
+        printf 'error: invalid Godot stage directory or install prefix\n' >&2
+        return 2
+    fi
+    if [[ "$("$editor" --version)" != 4.8.rc1.official.7c97c2977 ]]; then
+        printf 'error: Linux export requires the pinned Godot 4.8 RC1 editor\n' >&2
+        return 1
+    fi
+    if [[ ! -x "$templates/linux_release.x86_64" || ! -f "$templates/version.txt" ]]; then
+        download_release "$templates_archive" "$templates_sha"
+        unzip -qo "$toolchain/$templates_archive" templates/linux_release.x86_64 templates/version.txt -d "$toolchain"
+    fi
+    if [[ "$(cat "$templates/version.txt")" != 4.8.rc1 ]]; then
+        printf 'error: unexpected Godot template version\n' >&2
+        return 1
+    fi
+    data="$build/godot-export-data"
+    output="$stage$prefix/lib/plainroot/games/$name"
+    mkdir -p -- "$output" "$stage$prefix/bin" "$data/godot/export_templates"
+    ln -sfnT -- "$templates" "$data/godot/export_templates/4.8.rc1"
+    build_editor --headless --path "$target" \
+        --export-release "Linux" "$output/$name"
+    [[ -x "$output/$name" && -f "$output/$name.pck" ]]
+    ln -sfnT -- "../lib/plainroot/games/$name/$name" "$stage$prefix/bin/$name"
+}
+
+build_demo() {
+    local native="$build/godot-bridge-native"
+    local configure_key
+    configure_key="$(printf '%s\n' "$bridge" "$bindings" "$bindings_revision" "$PKG_CONFIG_PATH" |
+        sha256sum | cut -d' ' -f1)"
+    if [[ ! -f "$native/build.ninja" || "$(cat "$native/.plainroot-configure" 2>/dev/null || true)" != "$configure_key" ]]; then
+        cmake -S "$bridge" -B "$native" -G Ninja \
+            -D CMAKE_BUILD_TYPE=Release -D GODOT_CPP_DIR="$bindings"
+        printf '%s\n' "$configure_key" > "$native/.plainroot-configure"
+    fi
+    cmake --build "$native" --parallel "$jobs"
+    cmake --install "$native" --prefix "$bridge/demo"
+    refresh_export_libraries "$bridge/demo"
+    build_editor --headless --path "$bridge/demo" --editor --import
+}
+
+case "${1:-}" in
+    build)
+        [[ "$#" == 1 ]] || { usage >&2; exit 2; }
+        prepare
+        build_project
+        ;;
+    stage)
+        [[ "$#" == 1 ]] || { usage >&2; exit 2; }
+        prepare
+        build_project
+        stage_project "$project" plainroot-snake-godot
+        ;;
+    stage-demo)
+        [[ "$#" == 1 ]] || { usage >&2; exit 2; }
+        prepare
+        build_demo
+        stage_project "$bridge/demo" plainroot-godot-demo
+        ;;
+    demo)
+        shift
+        prepare
+        build_demo
+        exec "$editor" --path "$bridge/demo" --display-driver wayland "$@"
+        ;;
+    run)
+        shift
+        prepare
+        build_project
+        exec "$editor" --path "$project" --display-driver wayland -- "$@"
+        ;;
+    *) usage >&2; exit 2 ;;
+esac

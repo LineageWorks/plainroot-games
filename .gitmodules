@@ -6,3 +6,7 @@
 	path = plainroot-snake
 	url = git@github.com:LineageWorks/plainroot-snake.git
 	branch = main
+[submodule "plainroot-godot"]
+	path = plainroot-godot
+	url = git@github.com:LineageWorks/plainroot-godot.git
+	branch = main

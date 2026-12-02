@@ -10,6 +10,10 @@ default:
 build:
     ./scripts/workspace.sh build
 
+[group("build")]
+build-snake-godot:
+    ./scripts/godot-pilot.sh build
+
 [group("tests")]
 test:
     ./scripts/workspace.sh test
@@ -17,10 +21,27 @@ test:
 [group("staged")]
 stage:
     ./scripts/workspace.sh stage
+    if [[ "${PLAINROOT_STAGE_GODOT:-0}" == 1 ]]; then ./scripts/godot-pilot.sh stage; fi
+
+[group("staged")]
+stage-snake-godot:
+    ./scripts/godot-pilot.sh stage
+
+[group("staged")]
+stage-godot-demo:
+    ./scripts/godot-pilot.sh stage-demo
 
 [group("apps")]
 run-snake:
     ./scripts/run-snake.sh
+
+[group("apps")]
+run-snake-godot:
+    ./scripts/godot-pilot.sh run
+
+[group("apps")]
+run-godot-demo:
+    ./scripts/godot-pilot.sh demo
 
 [group("repos")]
 update:

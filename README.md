@@ -11,18 +11,19 @@ Clone the workspace and its component repositories with:
 git clone --recurse-submodules git@github.com:LineageWorks/plainroot-games.git
 ```
 
-The first goal is an engine suitable for small indie 2D games, developed
-alongside separate Snake and Tetris game projects. Those games will shape the
-runtime API without turning the engine into a large general-purpose framework
-before there is a demonstrated need.
+Plainroot Games targets indie games on Linux and Wayland. The
+[Godot integration pilot](docs/godot-integration.md) sets the direction for
+new 2D and 3D games. The original native Snake build and engine remain
+available as working references.
 
 ## Workspace projects
 
-- `plainroot-game-engine`: reusable C++ runtime and game-facing 2D API.
-- `plainroot-snake`: the first game project.
+- `plainroot-game-engine`: the original C++ runtime and game-facing 2D API.
+- `plainroot-snake`: Snake, with native and Godot hosts sharing its C++ simulation.
+- `plainroot-godot`: shared GDExtension and a small independent 3D integration demo.
 - `plainroot-tetris`: a planned second game project.
 
-The first implementation targets Linux and Wayland in C++. It reuses
+The original runtime targets Linux and Wayland in C++. It reuses
 `plainroot-wayland`, `plainroot-render`, `plainroot-gfx-vulkan`, and
 `plainroot-ui` from the neighboring `plainroot-api` workspace as explicit
 dependencies. The game runtime hosts `plainroot-ui` in the existing game
@@ -65,10 +66,16 @@ and display its bundled sprite sheet.
 
 See the [roadmap](docs/roadmap.md) and [architecture notes](docs/architecture.md).
 
+## Godot pilot
+
+Run `just run-snake-godot` for the Godot game, `just stage-snake-godot`
+for its Linux export, or `just run-godot-demo` for the 3D integration demo.
+The pilot guide records the pins, test results, and adoption decision.
+
 ## Project boundary
 
 This project remains independently buildable and versioned. It does not own
-desktop settings or the desktop application lifecycle. The game runtime
+desktop settings or the desktop application lifecycle. The original game runtime
 depends on the reusable `plainroot-ui` widget library for in-game menus and
 controls; the engine owns only the adapter that embeds those widgets into its
 own game window and render loop. `plainroot-toolkit` remains a future option
@@ -76,6 +83,7 @@ for host integration, not a game loop dependency.
 
 ## Documentation
 
+- [Godot integration pilot](docs/godot-integration.md)
 - [Roadmap](docs/roadmap.md)
 - [Architecture notes](docs/architecture.md)
 - [In-game UI roadmap](docs/in-game-ui-roadmap.md)
