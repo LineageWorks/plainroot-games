@@ -25,7 +25,7 @@ bindings="$toolchain/godot-cpp"
 editor="${PLAINROOT_GODOT:-$toolchain/$editor_name}"
 snake_locales=(de ru ar he)
 runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-i18n.so.0
-    libplainroot-render.so.0 libplainroot-ui.so.0)
+    libplainroot-render.so.0 libplainroot-settings-client.so.0 libplainroot-ui.so.0)
 
 usage() {
     printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
@@ -159,7 +159,7 @@ build_editor() (
 
 refresh_export_libraries() {
     local target="$1" stage="$build/godot-api-stage" dep name file
-    for dep in plainroot-config plainroot-core plainroot-i18n plainroot-render plainroot-ui; do
+    for dep in plainroot-config plainroot-core plainroot-i18n plainroot-render plainroot-settings-client plainroot-ui; do
         meson install -C "$api_build/$dep" --no-rebuild --destdir "$stage" --quiet
     done
     for name in "${runtime_libraries[@]}"; do

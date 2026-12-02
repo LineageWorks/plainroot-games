@@ -35,7 +35,8 @@ Hebrew. Movement directions remain relative to the game board.
 ## 3. Share services through plainroot-godot
 
 The independent `plainroot-godot` extension exposes typed game preferences
-and Plainroot's built-in light and dark UI tokens. Each game owns its
+and semantic UI tokens for built-in and active desktop themes. Snake follows
+Plainroot Appearance at startup and during play. Each game owns its
 preference keys and decides where to apply the tokens. The 3D demo and
 Snake build against the same extension sources. The contract keeps Godot
 window and renderer types out of the underlying Plainroot libraries.
