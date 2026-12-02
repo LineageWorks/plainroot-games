@@ -14,6 +14,7 @@ for variable in build api_build; do
         printf -v "$variable" '%s/%s' "$root" "${!variable}"
     fi
 done
+scores_build="$build/plainroot-game-scores"
 
 release=4.8-rc1
 editor_name="Godot_v${release}_linux.x86_64"
@@ -25,7 +26,7 @@ toolchain="$build/godot-toolchain"
 bindings="$toolchain/godot-cpp"
 editor="${PLAINROOT_GODOT:-$toolchain/$editor_name}"
 snake_locales=(de ru ar he)
-runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-i18n.so.0
+runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-game-scores.so.0 libplainroot-i18n.so.0
     libplainroot-render.so.0 libplainroot-settings-client.so.0 libplainroot-ui.so.0)
 
 usage() {
@@ -81,8 +82,9 @@ prepare() {
         printf 'error: Plainroot API build packages are missing under %s\n' "$api_build" >&2
         return 1
     fi
-    export PKG_CONFIG_PATH="$pc_dirs"
-    export LD_LIBRARY_PATH="$lib_dirs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    "$root/scripts/game-scores.sh" build
+    export PKG_CONFIG_PATH="$scores_build/meson-uninstalled:$pc_dirs"
+    export LD_LIBRARY_PATH="$scores_build:$lib_dirs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 }
 
 build_project() {
@@ -163,6 +165,7 @@ refresh_export_libraries() {
     for dep in plainroot-config plainroot-core plainroot-i18n plainroot-render plainroot-settings-client plainroot-ui; do
         meson install -C "$api_build/$dep" --no-rebuild --destdir "$stage" --quiet
     done
+    meson install -C "$scores_build" --no-rebuild --destdir "$stage" --quiet
     for name in "${runtime_libraries[@]}"; do
         file="$(find "$stage" -name "$name" -print -quit)"
         if [[ ! -f "$file" ]]; then

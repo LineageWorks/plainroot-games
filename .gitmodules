@@ -10,3 +10,7 @@
 	path = plainroot-blocks
 	url = git@github.com:LineageWorks/plainroot-blocks.git
 	branch = main
+[submodule "plainroot-game-scores"]
+	path = plainroot-game-scores
+	url = git@github.com:LineageWorks/plainroot-game-scores.git
+	branch = main

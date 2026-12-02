@@ -9,8 +9,10 @@ GDExtensions.
 
 - `plainroot-snake` is the first game, with a C++ simulation and Godot scenes.
 - `plainroot-blocks` is a standalone circuit-themed falling-block game.
-- `plainroot-godot` provides shared preferences, local high scores, and theme
-  tokens. It also contains a small 3D integration demo.
+- `plainroot-godot` provides shared preferences, theme tokens, and a
+  Godot binding for local high scores. It also contains a small 3D integration demo.
+- [`plainroot-game-scores`](plainroot-game-scores/README.md) provides the
+  native score library for games, Toolkit applications, and other consumers.
 
 [`plainroot-game-engine`](https://github.com/LineageWorks/plainroot-game-engine)
 is deprecated and retained as a historical reference. Games use Godot for
@@ -39,6 +41,9 @@ game with its Godot runtime and required Plainroot libraries into
 Use `just run-blocks` for Plainroot Blocks, `just test-blocks` for its gameplay
 and locale smoke tests, and `just stage-blocks` to export it to
 `.stage/usr/bin/plainroot-blocks`.
+
+Use `just build-scores`, `just test-scores`, and `just stage-scores` to
+build, test, and install the native score library independently of Godot.
 
 Use `just --set fullscreen true run-snake` to start fullscreen, or
 `PLAINROOT_LOCALE=ar just run-snake` to start in Arabic while the game's

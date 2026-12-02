@@ -18,6 +18,10 @@ alias build-snake-godot := build
 build-blocks:
     ./scripts/godot-pilot.sh build-blocks
 
+[group("build")]
+build-scores:
+    ./scripts/game-scores.sh build
+
 [group("tests")]
 test:
     ./scripts/workspace.sh test
@@ -25,6 +29,10 @@ test:
 [group("tests")]
 test-blocks:
     ./scripts/godot-pilot.sh test-blocks
+
+[group("tests")]
+test-scores:
+    ./scripts/game-scores.sh test
 
 [group("tests")]
 check-godot-wayland mode="report":
@@ -39,6 +47,10 @@ alias stage-snake-godot := stage
 [group("staged")]
 stage-blocks:
     ./scripts/godot-pilot.sh stage-blocks
+
+[group("staged")]
+stage-scores:
+    ./scripts/game-scores.sh stage
 
 [group("staged")]
 stage-godot-demo:
