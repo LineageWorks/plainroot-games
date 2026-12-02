@@ -3,7 +3,6 @@ set -Eeuo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 project="$root/plainroot-snake/godot"
-blocks="$root/plainroot-blocks/godot"
 bridge="$root/plainroot-godot"
 build="${PLAINROOT_GAMES_BUILD_ROOT:-$root/build}"
 api="${PLAINROOT_GAMES_API_ROOT:-$root/../plainroot-api}"
@@ -30,7 +29,7 @@ runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-
     libplainroot-render.so.0 libplainroot-settings-client.so.0 libplainroot-ui.so.0)
 
 usage() {
-    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|build-blocks|test-blocks|stage-blocks|run-blocks [GODOT_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
+    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|build-blocks|test-blocks|stage-blocks|run-blocks [GODOT_ARGUMENTS...]|build-breaker|test-breaker|stage-breaker|run-breaker [GODOT_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
 }
 
 download_release() {
@@ -311,32 +310,36 @@ case "${1:-}" in
         build_extension_project "$bridge" "$build/godot-bridge-native" "$bridge/demo"
         stage_project "$bridge/demo" plainroot-godot-demo
         ;;
-    build-blocks|test-blocks|stage-blocks)
-        [[ "$#" == 1 ]] || { usage >&2; exit 2; }
-        prepare
-        build_extension_project "$blocks/native" "$build/blocks-godot-native" "$blocks" \
-            -D PLAINROOT_GODOT_DIR="$bridge"
-        case "$1" in
-            test-blocks)
-                for locale in en de ru ar he; do
-                    test_project "$blocks" "$locale" "$blocks/../tests/smoke.gd"
-                done
-                ;;
-            stage-blocks) stage_project "$blocks" plainroot-blocks ;;
-        esac
-        ;;
-    run-blocks)
+    build-blocks|test-blocks|stage-blocks|run-blocks|build-breaker|test-breaker|stage-breaker|run-breaker)
+        action="${1%-*}"
+        game="${1##*-}"
+        target="$root/plainroot-$game/godot"
+        native="$build/$game-godot-native"
         shift
         engine_args=()
-        case "${PLAINROOT_LOCALE:-system}" in
-            system) ;;
-            en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
-            *) printf 'error: unsupported Blocks locale: %s\n' "$PLAINROOT_LOCALE" >&2; exit 2 ;;
-        esac
+        if [[ "$action" == run ]]; then
+            case "${PLAINROOT_LOCALE:-system}" in
+                system) ;;
+                en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
+                *) printf 'error: unsupported game locale: %s\n' "$PLAINROOT_LOCALE" >&2; exit 2 ;;
+            esac
+        else
+            [[ "$#" == 0 ]] || { usage >&2; exit 2; }
+        fi
         prepare
-        build_extension_project "$blocks/native" "$build/blocks-godot-native" "$blocks" \
-            -D PLAINROOT_GODOT_DIR="$bridge"
-        exec "$editor" --path "$blocks" --display-driver wayland "${engine_args[@]}" "$@"
+        build_extension_project "$target/native" "$native" "$target" -D PLAINROOT_GODOT_DIR="$bridge"
+        case "$action" in
+            test)
+                if [[ "$game" == breaker ]]; then
+                    ctest --test-dir "$native" --output-on-failure
+                fi
+                for locale in en de ru ar he; do
+                    test_project "$target" "$locale" "$target/../tests/smoke.gd"
+                done
+                ;;
+            stage) stage_project "$target" "plainroot-$game" ;;
+            run) exec "$editor" --path "$target" --display-driver wayland "${engine_args[@]}" "$@" ;;
+        esac
         ;;
     demo)
         shift

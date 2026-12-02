@@ -19,6 +19,10 @@ build-blocks:
     ./scripts/godot-pilot.sh build-blocks
 
 [group("build")]
+build-breaker:
+    ./scripts/godot-pilot.sh build-breaker
+
+[group("build")]
 build-scores:
     ./scripts/game-scores.sh build
 
@@ -29,6 +33,10 @@ test:
 [group("tests")]
 test-blocks:
     ./scripts/godot-pilot.sh test-blocks
+
+[group("tests")]
+test-breaker:
+    ./scripts/godot-pilot.sh test-breaker
 
 [group("tests")]
 test-scores:
@@ -49,6 +57,10 @@ stage-blocks:
     ./scripts/godot-pilot.sh stage-blocks
 
 [group("staged")]
+stage-breaker:
+    ./scripts/godot-pilot.sh stage-breaker
+
+[group("staged")]
 stage-scores:
     ./scripts/game-scores.sh stage
 
@@ -65,6 +77,10 @@ alias run-snake-godot := run-snake
 [group("apps")]
 run-blocks:
     ./scripts/godot-pilot.sh run-blocks {{godot_window_flag}}
+
+[group("apps")]
+run-breaker:
+    ./scripts/godot-pilot.sh run-breaker {{godot_window_flag}}
 
 [group("apps")]
 run-godot-demo:

@@ -14,3 +14,7 @@
 	path = plainroot-game-scores
 	url = git@github.com:LineageWorks/plainroot-game-scores.git
 	branch = main
+[submodule "plainroot-breaker"]
+	path = plainroot-breaker
+	url = git@github.com:LineageWorks/plainroot-breaker.git
+	branch = main

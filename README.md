@@ -9,6 +9,7 @@ GDExtensions.
 
 - `plainroot-snake` is the first game, with a C++ simulation and Godot scenes.
 - `plainroot-blocks` is a standalone circuit-themed falling-block game.
+- `plainroot-breaker` is a standalone circuit-themed brick breaker with eight stages.
 - `plainroot-godot` provides shared preferences, theme tokens, and a
   Godot binding for local high scores. It also contains a small 3D integration demo.
 - [`plainroot-game-scores`](plainroot-game-scores/README.md) provides the
@@ -41,6 +42,10 @@ game with its Godot runtime and required Plainroot libraries into
 Use `just run-blocks` for Plainroot Blocks, `just test-blocks` for its gameplay
 and locale smoke tests, and `just stage-blocks` to export it to
 `.stage/usr/bin/plainroot-blocks`.
+
+Use `just run-breaker` to play Plainroot Breaker, `just test-breaker` to
+exercise the native rules and localized game, and `just stage-breaker` to
+export it to `.stage/usr/bin/plainroot-breaker`.
 
 Use `just build-scores`, `just test-scores`, and `just stage-scores` to
 build, test, and install the native score library independently of Godot.
