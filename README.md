@@ -9,8 +9,8 @@ GDExtensions.
 
 - `plainroot-snake` is the first game, with a C++ simulation and Godot scenes.
 - `plainroot-blocks` is a standalone circuit-themed falling-block game.
-- `plainroot-godot` provides shared preferences and theme tokens. It also
-  contains a small 3D integration demo.
+- `plainroot-godot` provides shared preferences, local high scores, and theme
+  tokens. It also contains a small 3D integration demo.
 
 [`plainroot-game-engine`](https://github.com/LineageWorks/plainroot-game-engine)
 is deprecated and retained as a historical reference. Games use Godot for

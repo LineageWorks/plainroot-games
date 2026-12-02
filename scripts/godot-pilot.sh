@@ -114,7 +114,8 @@ snake_build_exists() {
         -f "$build/snake-godot-native/build.ninja" &&
         -f "$project/.godot/extension_list.cfg" && -f "$project/assets/atlas.json" &&
         -f "$project/assets/dark/atlas.png.import" && -f "$project/assets/light/atlas.png.import" &&
-        -f "$project/plainroot.gdextension" && -f "$project/pause_overlay.gd" ]] || return 1
+        -f "$project/plainroot.gdextension" && -f "$project/pause_overlay.gd" &&
+        -f "$project/plainroot_score_rows.gd" ]] || return 1
     for library in libplainroot_snake_godot.so libplainroot_godot.so "${runtime_libraries[@]}"; do
         [[ -f "$project/bin/$library" ]] || return 1
     done
