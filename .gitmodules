@@ -1,7 +1,7 @@
 [submodule "plainroot-snake"]
 	path = plainroot-snake
 	url = git@github.com:LineageWorks/plainroot-snake.git
-	branch = godot-pilot
+	branch = main
 [submodule "plainroot-godot"]
 	path = plainroot-godot
 	url = git@github.com:LineageWorks/plainroot-godot.git

@@ -1,5 +1,6 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+locale := env_var_or_default("PLAINROOT_LOCALE", "system")
 shared_scripts := env_var_or_default("PLAINROOT_SCRIPTS_ROOT", "../plainroot-scripts")
 fullscreen := "false"
 godot_window_flag := if fullscreen == "true" { "--fullscreen" } else { "" }
@@ -70,17 +71,17 @@ stage-godot-demo:
 
 [group("apps")]
 run-snake:
-    ./scripts/run-snake.sh {{godot_window_flag}}
+    PLAINROOT_LOCALE={{quote(locale)}} ./scripts/run-snake.sh {{godot_window_flag}}
 
 alias run-snake-godot := run-snake
 
 [group("apps")]
 run-blocks:
-    ./scripts/godot-pilot.sh run-blocks {{godot_window_flag}}
+    PLAINROOT_LOCALE={{quote(locale)}} ./scripts/godot-pilot.sh run-blocks {{godot_window_flag}}
 
 [group("apps")]
 run-breaker:
-    ./scripts/godot-pilot.sh run-breaker {{godot_window_flag}}
+    PLAINROOT_LOCALE={{quote(locale)}} ./scripts/godot-pilot.sh run-breaker {{godot_window_flag}}
 
 [group("apps")]
 run-godot-demo:

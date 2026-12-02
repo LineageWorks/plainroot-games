@@ -30,6 +30,7 @@ workspace's Meson build metadata for Plainroot libraries.
 just build
 just test
 just run-snake
+just --set locale he run-snake
 just stage
 .stage/usr/bin/plainroot-snake
 ```
@@ -50,10 +51,10 @@ export it to `.stage/usr/bin/plainroot-breaker`.
 Use `just build-scores`, `just test-scores`, and `just stage-scores` to
 build, test, and install the native score library independently of Godot.
 
-Use `just --set fullscreen true run-snake` to start fullscreen, or
-`PLAINROOT_LOCALE=ar just run-snake` to start in Arabic while the game's
-language is set to System default. Use Options to choose the game's own
-language or to switch between arrows and WASD.
+Use `just --set fullscreen true run-snake` to start fullscreen. The Snake,
+Blocks, and Breaker launch recipes accept `--set locale` or the
+`PLAINROOT_LOCALE` environment variable while the game's language is set to
+System default. Use Options to save the game's language and movement keys.
 
 Set `PLAINROOT_GAMES_API_ROOT`, `PLAINROOT_GAMES_API_BUILD_ROOT`,
 `PLAINROOT_GAMES_BUILD_ROOT`, or `PLAINROOT_GAMES_STAGE_ROOT` to override
