@@ -126,3 +126,10 @@ saved preference.
 
 The Godot 4.8 stable qualification and the runtime window-mode issue remain
 release follow-ups.
+
+## Plainroot Blocks
+
+Plainroot Blocks uses the same pinned toolchain, export workflow, and shared
+theme extension. The game's C++ model owns the board and rules, while its
+Godot scene draws the circuit tiles and timed row-clear pulse. The workspace
+provides `run-blocks`, `test-blocks`, and `stage-blocks` Just recipes.

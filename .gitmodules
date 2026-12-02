@@ -6,3 +6,7 @@
 	path = plainroot-godot
 	url = git@github.com:LineageWorks/plainroot-godot.git
 	branch = main
+[submodule "plainroot-blocks"]
+	path = plainroot-blocks
+	url = git@github.com:LineageWorks/plainroot-blocks.git
+	branch = main

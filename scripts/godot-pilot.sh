@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 project="$root/plainroot-snake/godot"
+blocks="$root/plainroot-blocks/godot"
 bridge="$root/plainroot-godot"
 build="${PLAINROOT_GAMES_BUILD_ROOT:-$root/build}"
 api="${PLAINROOT_GAMES_API_ROOT:-$root/../plainroot-api}"
@@ -28,7 +29,7 @@ runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-
     libplainroot-render.so.0 libplainroot-settings-client.so.0 libplainroot-ui.so.0)
 
 usage() {
-    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
+    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|build-blocks|test-blocks|stage-blocks|run-blocks [GODOT_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
 }
 
 download_release() {
@@ -145,8 +146,7 @@ test_project() (
     mkdir -p -- "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
     unset PLAINROOT_GODOT_PROBE_FONT
     ulimit -c 0
-    timeout --kill-after=3s 30s "$editor" --headless --language en --path "$project" \
-        --script "$project/../tests/godot-smoke.gd"
+    timeout --kill-after=3s 30s "$editor" --headless --language "$2" --path "$1" --script "$3"
 )
 
 build_editor() (
@@ -208,20 +208,21 @@ stage_project() {
     fi
 }
 
-build_demo() {
-    local native="$build/godot-bridge-native"
+build_extension_project() {
+    local source="$1" native="$2" target="$3"
+    shift 3
     local configure_key
-    configure_key="$(printf '%s\n' "$bridge" "$bindings" "$bindings_revision" "$PKG_CONFIG_PATH" |
+    configure_key="$(printf '%s\n' "$source" "$bindings" "$bindings_revision" "$PKG_CONFIG_PATH" "$@" |
         sha256sum | cut -d' ' -f1)"
     if [[ ! -f "$native/build.ninja" || "$(cat "$native/.plainroot-configure" 2>/dev/null || true)" != "$configure_key" ]]; then
-        cmake -S "$bridge" -B "$native" -G Ninja \
-            -D CMAKE_BUILD_TYPE=Release -D GODOT_CPP_DIR="$bindings"
+        cmake -S "$source" -B "$native" -G Ninja \
+            -D CMAKE_BUILD_TYPE=Release -D GODOT_CPP_DIR="$bindings" "$@"
         printf '%s\n' "$configure_key" > "$native/.plainroot-configure"
     fi
     cmake --build "$native" --parallel "$jobs"
-    cmake --install "$native" --prefix "$bridge/demo"
-    refresh_export_libraries "$bridge/demo"
-    build_editor --headless --path "$bridge/demo" --editor --import
+    cmake --install "$native" --prefix "$target"
+    refresh_export_libraries "$target"
+    build_editor --headless --path "$target" --editor --import
 }
 
 check_wayland() (
@@ -296,20 +297,47 @@ case "${1:-}" in
         prepare
         prepare_snake
         case "$1" in
-            test) test_project ;;
+            test) test_project "$project" en "$project/../tests/godot-smoke.gd" ;;
             stage) stage_project "$project" plainroot-snake plainroot-snake-godot ;;
         esac
         ;;
     stage-demo)
         [[ "$#" == 1 ]] || { usage >&2; exit 2; }
         prepare
-        build_demo
+        build_extension_project "$bridge" "$build/godot-bridge-native" "$bridge/demo"
         stage_project "$bridge/demo" plainroot-godot-demo
+        ;;
+    build-blocks|test-blocks|stage-blocks)
+        [[ "$#" == 1 ]] || { usage >&2; exit 2; }
+        prepare
+        build_extension_project "$blocks/native" "$build/blocks-godot-native" "$blocks" \
+            -D PLAINROOT_GODOT_DIR="$bridge"
+        case "$1" in
+            test-blocks)
+                for locale in en de ru ar he; do
+                    test_project "$blocks" "$locale" "$blocks/../tests/smoke.gd"
+                done
+                ;;
+            stage-blocks) stage_project "$blocks" plainroot-blocks ;;
+        esac
+        ;;
+    run-blocks)
+        shift
+        engine_args=()
+        case "${PLAINROOT_LOCALE:-system}" in
+            system) ;;
+            en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
+            *) printf 'error: unsupported Blocks locale: %s\n' "$PLAINROOT_LOCALE" >&2; exit 2 ;;
+        esac
+        prepare
+        build_extension_project "$blocks/native" "$build/blocks-godot-native" "$blocks" \
+            -D PLAINROOT_GODOT_DIR="$bridge"
+        exec "$editor" --path "$blocks" --display-driver wayland "${engine_args[@]}" "$@"
         ;;
     demo)
         shift
         prepare
-        build_demo
+        build_extension_project "$bridge" "$build/godot-bridge-native" "$bridge/demo"
         exec "$editor" --path "$bridge/demo" --display-driver wayland "$@"
         ;;
     run)

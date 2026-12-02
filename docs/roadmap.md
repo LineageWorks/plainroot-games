@@ -72,7 +72,7 @@ world commands in the same window and frame.
    title, pointer and keyboard activation, pause/resume, options, back, exit,
    resize, and locale direction in Snake. Validate the baseline Material 3
    composition at phone (390x844), tablet (768x1024), and laptop (1366x768)
-   sizes. Record remaining gaps before Tetris adopts the adapter.
+   sizes. Record remaining gaps before another game adopts the adapter.
 
 ### In-game UI design constraints
 
@@ -90,12 +90,10 @@ world commands in the same window and frame.
   spacing, and component shapes. Preserve game-specific art and world
   rendering; this is not a requirement to redesign game art as widgets.
 
-## Future game: the plainroot-tetris project
+## Falling-block game
 
-- Implement a board, piece rotation, lock delay or immediate locking, line
-  clearing, score, pause, and restart.
-- Validate key repeat and edge-triggered actions such as rotate and hard drop.
-- Use the game to exercise Godot input, sprite batching, and timing behavior.
+The next game became [Plainroot Blocks](godot-integration.md#plainroot-blocks)
+and uses Godot.
 
 ## Original runtime follow-up ideas
 

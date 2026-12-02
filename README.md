@@ -8,6 +8,7 @@ GDExtensions.
 ## Workspace projects
 
 - `plainroot-snake` is the first game, with a C++ simulation and Godot scenes.
+- `plainroot-blocks` is a standalone circuit-themed falling-block game.
 - `plainroot-godot` provides shared preferences and theme tokens. It also
   contains a small 3D integration demo.
 
@@ -34,6 +35,10 @@ just stage
 game with its Godot runtime and required Plainroot libraries into
 `.stage/usr`. The workspace also accepts the earlier
 `build-snake-godot`, `run-snake-godot`, and `stage-snake-godot` recipe names.
+
+Use `just run-blocks` for Plainroot Blocks, `just test-blocks` for its gameplay
+and locale smoke tests, and `just stage-blocks` to export it to
+`.stage/usr/bin/plainroot-blocks`.
 
 Use `just --set fullscreen true run-snake` to start fullscreen, or
 `PLAINROOT_LOCALE=ar just run-snake` to start in Arabic while the game's
