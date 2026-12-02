@@ -70,6 +70,8 @@ See the [roadmap](docs/roadmap.md) and [architecture notes](docs/architecture.md
 
 Run `just run-snake-godot` for the Godot game, `just stage-snake-godot`
 for its Linux export, or `just run-godot-demo` for the 3D integration demo.
+Use `just --set fullscreen true run-snake-godot` or
+`just --set fullscreen true run-godot-demo` to start fullscreen.
 The pilot guide records the pins, test results, and adoption decision.
 
 ## Project boundary

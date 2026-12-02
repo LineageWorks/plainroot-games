@@ -25,7 +25,7 @@ bindings="$toolchain/godot-cpp"
 editor="${PLAINROOT_GODOT:-$toolchain/$editor_name}"
 
 usage() {
-    printf 'Usage: %s {build|stage|run [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo}\n' "${0##*/}"
+    printf 'Usage: %s {build|stage|run [--fullscreen] [GAME_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo}\n' "${0##*/}"
 }
 
 download_release() {
@@ -196,9 +196,14 @@ case "${1:-}" in
         ;;
     run)
         shift
+        window_args=()
+        if [[ "${1:-}" == --fullscreen ]]; then
+            window_args+=(--fullscreen)
+            shift
+        fi
         prepare
         build_project
-        exec "$editor" --path "$project" --display-driver wayland -- "$@"
+        exec "$editor" --path "$project" --display-driver wayland "${window_args[@]}" -- "$@"
         ;;
     *) usage >&2; exit 2 ;;
 esac

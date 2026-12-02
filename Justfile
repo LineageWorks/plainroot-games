@@ -1,6 +1,8 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 shared_scripts := env_var_or_default("PLAINROOT_SCRIPTS_ROOT", "../plainroot-scripts")
+fullscreen := "false"
+godot_window_flag := if fullscreen == "true" { "--fullscreen" } else { "" }
 
 [group("help")]
 default:
@@ -37,11 +39,11 @@ run-snake:
 
 [group("apps")]
 run-snake-godot:
-    ./scripts/godot-pilot.sh run
+    ./scripts/godot-pilot.sh run {{godot_window_flag}}
 
 [group("apps")]
 run-godot-demo:
-    ./scripts/godot-pilot.sh demo
+    ./scripts/godot-pilot.sh demo {{godot_window_flag}}
 
 [group("repos")]
 update:
