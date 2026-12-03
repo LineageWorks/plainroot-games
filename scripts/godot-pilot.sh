@@ -220,7 +220,7 @@ stage_project() {
     fi
 }
 
-build_extension_project() {
+install_extension_project() {
     local source="$1" native="$2" target="$3"
     shift 3
     local configure_key
@@ -234,6 +234,23 @@ build_extension_project() {
     cmake --build "$native" --parallel "$jobs"
     cmake --install "$native" --prefix "$target"
     refresh_export_libraries "$target"
+}
+
+build_extension_project() {
+    install_extension_project "$@"
+    build_editor --headless --path "$3" --editor --import
+}
+
+prepare_relay() {
+    local target="$1" extensions="$1/.godot/extension_list.cfg"
+    prepare
+    install_extension_project "$bridge" "$build/godot-bridge-native" "$target"
+    # Godot 4.8 RC1 aborts on exit when its first scan loads the bridge.
+    # Register the shipped extension before the editor starts.
+    if ! grep -Fxq 'res://plainroot.gdextension' "$extensions" 2>/dev/null; then
+        mkdir -p -- "$target/.godot"
+        printf 'res://plainroot.gdextension\n' >> "$extensions"
+    fi
     build_editor --headless --path "$target" --editor --import
 }
 
@@ -355,8 +372,7 @@ case "${1:-}" in
         else
             [[ "$#" == 0 ]] || { usage >&2; exit 2; }
         fi
-        prepare_editor
-        build_editor --headless --path "$target" --editor --import
+        prepare_relay "$target"
         case "$action" in
             test)
                 for locale in en de ru ar he; do

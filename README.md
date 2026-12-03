@@ -51,8 +51,8 @@ export it to `.stage/usr/bin/plainroot-breaker`.
 
 Use `just run-relay` to open the Fan Bench workbench, `just test-relay` to
 check the circuit and localized UI, and `just stage-relay` to export the
-Linux game. Relay reuses the workspace Godot editor and runs without a native
-extension.
+Linux game. Relay follows the active Plainroot theme through the shared
+`plainroot-godot` extension.
 
 Use `just build-scores`, `just test-scores`, and `just stage-scores` to
 build, test, and install the native score library independently of Godot.
