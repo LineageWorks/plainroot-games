@@ -29,7 +29,7 @@ runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-
     libplainroot-render.so.0 libplainroot-settings-client.so.0 libplainroot-ui.so.0)
 
 usage() {
-    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|build-blocks|test-blocks|stage-blocks|run-blocks [GODOT_ARGUMENTS...]|build-breaker|test-breaker|stage-breaker|run-breaker [GODOT_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
+    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|build-blocks|test-blocks|stage-blocks|run-blocks [GODOT_ARGUMENTS...]|build-breaker|test-breaker|stage-breaker|run-breaker [GODOT_ARGUMENTS...]|build-relay|test-relay|stage-relay|run-relay [GODOT_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
 }
 
 download_release() {
@@ -43,6 +43,15 @@ download_release() {
         printf 'error: checksum mismatch for %s\n' "$toolchain/$file" >&2
         return 1
     }
+}
+
+game_locale_args() {
+    engine_args=()
+    case "${PLAINROOT_LOCALE:-system}" in
+        system) ;;
+        en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
+        *) printf 'error: unsupported game locale: %s\n' "$PLAINROOT_LOCALE" >&2; return 2 ;;
+    esac
 }
 
 prepare_editor() {
@@ -318,11 +327,7 @@ case "${1:-}" in
         shift
         engine_args=()
         if [[ "$action" == run ]]; then
-            case "${PLAINROOT_LOCALE:-system}" in
-                system) ;;
-                en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
-                *) printf 'error: unsupported game locale: %s\n' "$PLAINROOT_LOCALE" >&2; exit 2 ;;
-            esac
+            game_locale_args
         else
             [[ "$#" == 0 ]] || { usage >&2; exit 2; }
         fi
@@ -338,6 +343,27 @@ case "${1:-}" in
                 done
                 ;;
             stage) stage_project "$target" "plainroot-$game" ;;
+            run) exec "$editor" --path "$target" --display-driver wayland "${engine_args[@]}" "$@" ;;
+        esac
+        ;;
+    build-relay|test-relay|stage-relay|run-relay)
+        action="${1%-*}"
+        target="$root/plainroot-relay/godot"
+        shift
+        if [[ "$action" == run ]]; then
+            game_locale_args
+        else
+            [[ "$#" == 0 ]] || { usage >&2; exit 2; }
+        fi
+        prepare_editor
+        build_editor --headless --path "$target" --editor --import
+        case "$action" in
+            test)
+                for locale in en de ru ar he; do
+                    test_project "$target" "$locale" "$target/tests/smoke.gd"
+                done
+                ;;
+            stage) stage_project "$target" plainroot-relay ;;
             run) exec "$editor" --path "$target" --display-driver wayland "${engine_args[@]}" "$@" ;;
         esac
         ;;

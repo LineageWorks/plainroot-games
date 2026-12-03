@@ -24,6 +24,10 @@ build-breaker:
     ./scripts/godot-pilot.sh build-breaker
 
 [group("build")]
+build-relay:
+    ./scripts/godot-pilot.sh build-relay
+
+[group("build")]
 build-scores:
     ./scripts/game-scores.sh build
 
@@ -38,6 +42,10 @@ test-blocks:
 [group("tests")]
 test-breaker:
     ./scripts/godot-pilot.sh test-breaker
+
+[group("tests")]
+test-relay:
+    ./scripts/godot-pilot.sh test-relay
 
 [group("tests")]
 test-scores:
@@ -62,6 +70,10 @@ stage-breaker:
     ./scripts/godot-pilot.sh stage-breaker
 
 [group("staged")]
+stage-relay:
+    ./scripts/godot-pilot.sh stage-relay
+
+[group("staged")]
 stage-scores:
     ./scripts/game-scores.sh stage
 
@@ -82,6 +94,11 @@ run-blocks:
 [group("apps")]
 run-breaker:
     PLAINROOT_LOCALE={{quote(locale)}} ./scripts/godot-pilot.sh run-breaker {{godot_window_flag}}
+
+[group("apps")]
+[positional-arguments]
+run-relay *args:
+    PLAINROOT_LOCALE={{quote(locale)}} ./scripts/godot-pilot.sh run-relay {{godot_window_flag}} "$@"
 
 [group("apps")]
 run-godot-demo:

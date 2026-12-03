@@ -10,6 +10,7 @@ GDExtensions.
 - `plainroot-snake` is the first game, with a C++ simulation and Godot scenes.
 - `plainroot-blocks` is a standalone circuit-themed falling-block game.
 - `plainroot-breaker` is a standalone circuit-themed brick breaker with eight stages.
+- [`plainroot-relay`](plainroot-relay/README.md) starts with Fan Bench, a circuit-building puzzle.
 - `plainroot-godot` provides shared preferences, theme tokens, and a
   Godot binding for local high scores. It also contains a small 3D integration demo.
 - [`plainroot-game-scores`](plainroot-game-scores/README.md) provides the
@@ -48,11 +49,16 @@ Use `just run-breaker` to play Plainroot Breaker, `just test-breaker` to
 exercise the native rules and localized game, and `just stage-breaker` to
 export it to `.stage/usr/bin/plainroot-breaker`.
 
+Use `just run-relay` to open the Fan Bench workbench, `just test-relay` to
+check the circuit and localized UI, and `just stage-relay` to export the
+Linux game. Relay reuses the workspace Godot editor and runs without a native
+extension.
+
 Use `just build-scores`, `just test-scores`, and `just stage-scores` to
 build, test, and install the native score library independently of Godot.
 
-Use `just --set fullscreen true run-snake` to start fullscreen. The Snake,
-Blocks, and Breaker launch recipes accept `--set locale` or the
+Use `just --set fullscreen true run-snake` to start fullscreen. All game launch recipes accept
+`--set locale` or the
 `PLAINROOT_LOCALE` environment variable while the game's language is set to
 System default. Use Options to save the game's language and movement keys.
 
