@@ -1,0 +1,5 @@
+module 7 disable
+price 16 Chairs 1000
+tick 6000
+status
+/save winning
