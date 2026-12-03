@@ -18,3 +18,7 @@
 	path = plainroot-breaker
 	url = git@github.com:LineageWorks/plainroot-breaker.git
 	branch = main
+[submodule "CapitalismGameCore"]
+	path = CapitalismGameCore
+	url = https://github.com/LineageWorks/CapitalismGameCore.git
+	branch = main

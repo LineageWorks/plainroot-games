@@ -11,6 +11,8 @@ GDExtensions.
 - `plainroot-blocks` is a standalone circuit-themed falling-block game.
 - `plainroot-breaker` is a standalone circuit-themed brick breaker with eight stages.
 - [`plainroot-relay`](plainroot-relay/README.md) starts with Fan Bench, a circuit-building puzzle.
+- [`CapitalismGameCore`](CapitalismGameCore/README.md) is a headless C++ factory
+  and market simulation with a command-line scenario runner.
 - `plainroot-godot` provides shared preferences, theme tokens, and a
   Godot binding for local high scores. It also contains a small 3D integration demo.
 - [`plainroot-game-scores`](plainroot-game-scores/README.md) provides the
