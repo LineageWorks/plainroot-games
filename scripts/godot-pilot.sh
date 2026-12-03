@@ -29,7 +29,7 @@ runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-
     libplainroot-render.so.0 libplainroot-settings-client.so.0 libplainroot-ui.so.0)
 
 usage() {
-    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|build-blocks|test-blocks|stage-blocks|run-blocks [GODOT_ARGUMENTS...]|build-breaker|test-breaker|stage-breaker|run-breaker [GODOT_ARGUMENTS...]|build-relay|test-relay|stage-relay|run-relay [GODOT_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
+    printf 'Usage: %s {build|build-if-needed|test|stage|run [--fullscreen] [GAME_ARGUMENTS...]|build-blocks|test-blocks|stage-blocks|run-blocks [GODOT_ARGUMENTS...]|build-breaker|test-breaker|stage-breaker|run-breaker [GODOT_ARGUMENTS...]|build-relay|test-relay|stage-relay|run-relay [GODOT_ARGUMENTS...]|build-dascapital|test-dascapital|stage-dascapital|run-dascapital [GODOT_ARGUMENTS...]|demo [GODOT_ARGUMENTS...]|stage-demo|check-wayland [report|strict]}\n' "${0##*/}"
 }
 
 download_release() {
@@ -380,6 +380,37 @@ case "${1:-}" in
                 done
                 ;;
             stage) stage_project "$target" plainroot-relay ;;
+            run) exec "$editor" --path "$target" --display-driver wayland "${engine_args[@]}" "$@" ;;
+        esac
+        ;;
+    build-dascapital|test-dascapital|stage-dascapital|run-dascapital)
+        action="${1%-*}"
+        target="$root/plainroot-dascapital/godot"
+        native="$build/dascapital-godot-native"
+        core="$root/CapitalismGameCore"
+        shift
+        if [[ "$action" == run ]]; then
+            game_locale_args
+        else
+            [[ "$#" == 0 ]] || { usage >&2; exit 2; }
+        fi
+        prepare
+        install_extension_project "$target/native" "$native" "$target" \
+            -D PLAINROOT_GODOT_DIR="$bridge" -D CAPITALISM_CORE_DIR="$core"
+        install -Dm644 "$core/godot/assets/models/timber_factory.glb" "$target/assets/timber_factory.glb"
+        # Pre-register both compiled modules for the pinned editor's first import.
+        mkdir -p -- "$target/.godot"
+        printf '%s\n' res://dascapital.gdextension res://plainroot.gdextension > "$target/.godot/extension_list.cfg"
+        build_editor --headless --path "$target" --editor --import
+        case "$action" in
+            test)
+                cmake --build "$native" --parallel "$jobs" --target simulation_runner
+                export DASCAPITAL_SMOKE_CLI="$native/capitalism-core/simulation_runner"
+                for locale in en de ru ar he; do
+                    test_project "$target" "$locale" "$target/tests/smoke.gd"
+                done
+                ;;
+            stage) stage_project "$target" plainroot-dascapital ;;
             run) exec "$editor" --path "$target" --display-driver wayland "${engine_args[@]}" "$@" ;;
         esac
         ;;

@@ -28,6 +28,10 @@ build-relay:
     ./scripts/godot-pilot.sh build-relay
 
 [group("build")]
+build-dascapital:
+    ./scripts/godot-pilot.sh build-dascapital
+
+[group("build")]
 build-scores:
     ./scripts/game-scores.sh build
 
@@ -46,6 +50,10 @@ test-breaker:
 [group("tests")]
 test-relay:
     ./scripts/godot-pilot.sh test-relay
+
+[group("tests")]
+test-dascapital:
+    ./scripts/godot-pilot.sh test-dascapital
 
 [group("tests")]
 test-scores:
@@ -74,6 +82,10 @@ stage-relay:
     ./scripts/godot-pilot.sh stage-relay
 
 [group("staged")]
+stage-dascapital:
+    ./scripts/godot-pilot.sh stage-dascapital
+
+[group("staged")]
 stage-scores:
     ./scripts/game-scores.sh stage
 
@@ -99,6 +111,11 @@ run-breaker:
 [positional-arguments]
 run-relay *args:
     PLAINROOT_LOCALE={{quote(locale)}} ./scripts/godot-pilot.sh run-relay {{godot_window_flag}} "$@"
+
+[group("apps")]
+[positional-arguments]
+run-dascapital *args:
+    PLAINROOT_LOCALE={{quote(locale)}} ./scripts/godot-pilot.sh run-dascapital {{godot_window_flag}} "$@"
 
 [group("apps")]
 run-godot-demo:
