@@ -1,7 +1,0 @@
-/.godot/
-*.import
-/bin/
-/assets/timber_factory.glb
-/plainroot.gdextension*
-/pause_overlay.gd*
-/plainroot_score_rows.gd*

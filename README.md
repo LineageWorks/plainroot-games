@@ -10,8 +10,8 @@ GDExtensions.
 - `plainroot-snake` is the first game, with a C++ simulation and Godot scenes.
 - `plainroot-blocks` is a standalone circuit-themed falling-block game.
 - `plainroot-breaker` is a standalone circuit-themed brick breaker with eight stages.
-- [`plainroot-relay`](plainroot-relay/README.md) starts with Fan Bench, a circuit-building puzzle.
-- [DasCapital](plainroot-dascapital/README.md) is a 3D production and market game.
+- [Plainroot Relay](https://github.com/LineageWorks/plainroot-relay) starts with Fan Bench, a circuit-building puzzle.
+- [DasCapital](https://github.com/LineageWorks/plainroot-dascapital) is a 3D production and market game.
 - [`CapitalismGameCore`](CapitalismGameCore/README.md) is a headless C++ factory
   and market simulation with a command-line scenario runner.
 - `plainroot-godot` provides shared preferences, theme tokens, and a
@@ -31,6 +31,7 @@ bindings. It uses CMake and Ninja for game extensions and the API
 workspace's Meson build metadata for Plainroot libraries.
 
 ```sh
+git submodule update --init --recursive
 just build
 just test
 just run-snake

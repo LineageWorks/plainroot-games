@@ -22,3 +22,11 @@
 	path = CapitalismGameCore
 	url = https://github.com/LineageWorks/CapitalismGameCore.git
 	branch = main
+[submodule "plainroot-dascapital"]
+	path = plainroot-dascapital
+	url = git@github.com:LineageWorks/plainroot-dascapital.git
+	branch = main
+[submodule "plainroot-relay"]
+	path = plainroot-relay
+	url = git@github.com:LineageWorks/plainroot-relay.git
+	branch = main
