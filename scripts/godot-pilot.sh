@@ -218,6 +218,16 @@ stage_project() {
     if [[ -n "$launcher_alias" ]]; then
         ln -sfnT -- "$name" "$stage$prefix/bin/$launcher_alias"
     fi
+    if [[ "$name" == plainroot-dascapital ]]; then
+        local game_dir="${target%/godot}" size
+        install -Dm644 -- "$game_dir/packaging/linux/$name.desktop" "$stage$prefix/share/applications/$name.desktop"
+        for size in 32 64 128 256; do
+            install -Dm644 -- "$target/assets/identity/launcher_dark_${size}.png" \
+                "$stage$prefix/share/icons/hicolor/${size}x${size}/apps/$name.png"
+        done
+        install -Dm644 -- "$game_dir/ARTWORK.md" "$stage$prefix/share/doc/$name/ARTWORK.md"
+        install -Dm644 -- "$game_dir/LICENSE.artwork" "$stage$prefix/share/doc/$name/LICENSE.artwork"
+    fi
 }
 
 install_extension_project() {
