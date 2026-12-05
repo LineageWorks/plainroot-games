@@ -218,6 +218,10 @@ stage_project() {
     if [[ -n "$launcher_alias" ]]; then
         ln -sfnT -- "$name" "$stage$prefix/bin/$launcher_alias"
     fi
+    if [[ "$name" == plainroot-snake ]]; then
+        install -Dm644 -- "$root/plainroot-snake/theme-generator/generator.json" \
+            "$stage$prefix/share/plainroot/appearance/generators/org.plainroot.snake/generator.json"
+    fi
     if [[ "$name" == plainroot-dascapital ]]; then
         local game_dir="${target%/godot}" size
         install -Dm644 -- "$game_dir/packaging/linux/$name.desktop" "$stage$prefix/share/applications/$name.desktop"
