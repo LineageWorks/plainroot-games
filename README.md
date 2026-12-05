@@ -82,3 +82,8 @@ update them.
 - [Historical roadmap for the original runtime](docs/roadmap.md)
 - [Original runtime architecture](docs/architecture.md)
 - [Original runtime UI roadmap](docs/in-game-ui-roadmap.md)
+
+## License
+
+The workspace scripts, build files, and accompanying workspace documentation are
+licensed under the [MIT License](LICENSE). Each component retains its own license.
