@@ -1,22 +1,22 @@
 [submodule "plainroot-snake"]
 	path = plainroot-snake
-	url = git@github.com:LineageWorks/plainroot-snake.git
+	url = https://github.com/LineageWorks/plainroot-snake.git
 	branch = main
 [submodule "plainroot-godot"]
 	path = plainroot-godot
-	url = git@github.com:LineageWorks/plainroot-godot.git
+	url = https://github.com/LineageWorks/plainroot-godot.git
 	branch = main
 [submodule "plainroot-blocks"]
 	path = plainroot-blocks
-	url = git@github.com:LineageWorks/plainroot-blocks.git
+	url = https://github.com/LineageWorks/plainroot-blocks.git
 	branch = main
 [submodule "plainroot-game-scores"]
 	path = plainroot-game-scores
-	url = git@github.com:LineageWorks/plainroot-game-scores.git
+	url = https://github.com/LineageWorks/plainroot-game-scores.git
 	branch = main
 [submodule "plainroot-breaker"]
 	path = plainroot-breaker
-	url = git@github.com:LineageWorks/plainroot-breaker.git
+	url = https://github.com/LineageWorks/plainroot-breaker.git
 	branch = main
 [submodule "CapitalismGameCore"]
 	path = CapitalismGameCore
@@ -24,9 +24,9 @@
 	branch = main
 [submodule "plainroot-dascapital"]
 	path = plainroot-dascapital
-	url = git@github.com:LineageWorks/plainroot-dascapital.git
+	url = https://github.com/LineageWorks/plainroot-dascapital.git
 	branch = main
 [submodule "plainroot-relay"]
 	path = plainroot-relay
-	url = git@github.com:LineageWorks/plainroot-relay.git
+	url = https://github.com/LineageWorks/plainroot-relay.git
 	branch = main
