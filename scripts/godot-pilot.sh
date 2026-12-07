@@ -139,6 +139,7 @@ prepare_snake() {
         0)
             if snake_build_exists; then
                 printf '==> Reusing existing Godot Snake build (PLAINROOT_REBUILD=0)\n'
+                refresh_export_libraries "$project"
                 return
             fi
             ;;

@@ -8,5 +8,6 @@
   current candidate pins.
 - Register native extensions before Godot's first scan so clean game exports
   can complete on the pinned editor.
+- Refresh bundled runtime libraries when reusing an existing Snake build.
 - Retain DasCapital expansion qualification and branch promotion as release
   decisions.
