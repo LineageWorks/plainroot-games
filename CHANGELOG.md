@@ -6,5 +6,7 @@
   score library, and staged Linux game exports.
 - Record the Snake theme generator and Relay unsaved-work protection in the
   current candidate pins.
+- Register native extensions before Godot's first scan so clean game exports
+  can complete on the pinned editor.
 - Retain DasCapital expansion qualification and branch promotion as release
   decisions.

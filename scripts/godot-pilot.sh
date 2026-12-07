@@ -114,7 +114,7 @@ build_project() {
     done
     cmake --install "$build/snake-godot-native" --prefix "$project"
     refresh_export_libraries "$project"
-    build_editor --headless --path "$project" --editor --import
+    import_project "$project"
     touch -- "$native/.plainroot-imported"
 }
 
@@ -166,6 +166,21 @@ build_editor() (
     export XDG_CONFIG_HOME="$data/config" XDG_DATA_HOME="$data" XDG_CACHE_HOME="$data/cache"
     mkdir -p -- "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
     exec "$editor" "$@"
+)
+
+import_project() (
+    local target="$1" extensions="$1/.godot/extension_list.cfg" descriptor resource
+    # Godot 4.8 RC1 can abort on exit when its first scan loads a native extension.
+    shopt -s nullglob
+    mkdir -p -- "$target/.godot"
+    touch -- "$extensions"
+    for descriptor in "$target"/*.gdextension; do
+        resource="res://${descriptor##*/}"
+        if ! grep -Fxq -- "$resource" "$extensions"; then
+            printf '%s\n' "$resource" >> "$extensions"
+        fi
+    done
+    build_editor --headless --path "$target" --editor --import
 )
 
 refresh_export_libraries() {
@@ -252,20 +267,13 @@ install_extension_project() {
 
 build_extension_project() {
     install_extension_project "$@"
-    build_editor --headless --path "$3" --editor --import
+    import_project "$3"
 }
 
 prepare_relay() {
-    local target="$1" extensions="$1/.godot/extension_list.cfg"
+    local target="$1"
     prepare
-    install_extension_project "$bridge" "$build/godot-bridge-native" "$target"
-    # Godot 4.8 RC1 aborts on exit when its first scan loads the bridge.
-    # Register the shipped extension before the editor starts.
-    if ! grep -Fxq 'res://plainroot.gdextension' "$extensions" 2>/dev/null; then
-        mkdir -p -- "$target/.godot"
-        printf 'res://plainroot.gdextension\n' >> "$extensions"
-    fi
-    build_editor --headless --path "$target" --editor --import
+    build_extension_project "$bridge" "$build/godot-bridge-native" "$target"
 }
 
 check_wayland() (
@@ -412,10 +420,7 @@ case "${1:-}" in
         install_extension_project "$target/native" "$native" "$target" \
             -D PLAINROOT_GODOT_DIR="$bridge" -D CAPITALISM_CORE_DIR="$core"
         install -Dm644 "$core/godot/assets/models/timber_factory.glb" "$target/assets/timber_factory.glb"
-        # Pre-register both compiled modules for the pinned editor's first import.
-        mkdir -p -- "$target/.godot"
-        printf '%s\n' res://dascapital.gdextension res://plainroot.gdextension > "$target/.godot/extension_list.cfg"
-        build_editor --headless --path "$target" --editor --import
+        import_project "$target"
         case "$action" in
             test)
                 cmake --build "$native" --parallel "$jobs" --target simulation_runner
