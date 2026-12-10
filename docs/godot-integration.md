@@ -9,7 +9,7 @@ share preferences and theme integration through `plainroot-godot`.
 
 ## 1. Pin the toolchain
 
-The workspace uses the official Godot `4.8.rc1.official.7c97c2977` editor, the
+The workspace uses the official Godot `4.8.stable.official.6b1d9928d` editor, the
 matching Linux x86-64 release template, and
 `godot-cpp` at `327ba4aadfd28837d46d7524e8e69283b9af0c62`. The Just helper
 downloads the editor and template archives and verifies their SHA-256
@@ -18,10 +18,11 @@ and export cache in the Games build tree. The release export validates the
 editor and template versions before packaging.
 
 A local development editor can be selected with `PLAINROOT_GODOT`. Release
-exports use the official RC1 editor. Update the editor, templates, binding
-API, and recorded checksums together when qualifying another baseline.
+exports use the official stable editor. Qualify the editor, templates, and
+binding API together when advancing the version. Export templates are cached
+by release, so upgrading an existing checkout preserves the RC1 cache.
 
-- [Official Godot 4.8 RC1 artifacts](https://github.com/godotengine/godot-builds/releases/tag/4.8-rc1)
+- [Official Godot 4.8 stable artifacts](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable)
 - [Pinned godot-cpp source](https://github.com/godotengine/godot-cpp/tree/327ba4aadfd28837d46d7524e8e69283b9af0c62)
 
 ## 2. Keep Snake rules in C++
@@ -82,11 +83,14 @@ library path and X11 display removed.
 The native Wayland Snake run exercised Start, pause and resume, Options,
 both movement schemes, all five locales, game over, restart, and Exit. In
 nested Hyprland, the staged executable received 125% fractional scaling
-and lost and regained keyboard focus on a workspace round trip. The RC1
-window-mode probe reproduced the runtime fullscreen and minimize
-limitations. Starting with `--fullscreen` worked. Keep the game windowed
-by default and track the two runtime behaviors in
-[Plainroot Games #1](https://github.com/LineageWorks/plainroot-games/issues/1).
+and lost and regained keyboard focus on a workspace round trip.
+
+The Godot 4.8 stable stage passed all six test recipes and all seven
+stage recipes. All six relocated exports started headlessly and passed
+the scripted native Wayland checks. The separate window-mode probe
+started fullscreen with `--fullscreen` on Labwc and Hyprland. The
+games start windowed by default.
+[Plainroot Games #1](https://github.com/LineageWorks/plainroot-games/issues/1)
 
 The window-mode check can run from a native Wayland session without
 building the games or their extensions.
@@ -105,10 +109,12 @@ capabilities, so minimize remains informational. The command prints the
 Godot version and saves each protocol trace in a separate log under the
 Games build tree.
 
-On the pinned RC1, runtime fullscreen from the maximized state only sent
-`unset_maximized`. Godot checks for a windowed state after that request
-before sending the target mode. This matches the existing report in
-[Godot #121457](https://github.com/godotengine/godot/issues/121457).
+On Labwc 0.20.3, RC1 and stable both reached fullscreen from windowed
+and maximized states and sent the minimize request. In the hidden
+Hyprland 0.57.0 session, both versions only sent `unset_maximized` when
+switching from the compositor's maximized state. They sent no minimize
+request in that test. The engine issue remains open.
+[Godot #121457](https://github.com/godotengine/godot/issues/121457)
 
 ## 6. Verify 3D
 
@@ -124,8 +130,7 @@ ran with native Wayland and Vulkan Forward+ on a GeForce MX250. The source
 test checked visible moving geometry, the changed material color, and the
 saved preference.
 
-The Godot 4.8 stable qualification and the runtime window-mode issue remain
-release follow-ups.
+Physical controller checks and runtime Wayland window modes remain release follow-ups.
 
 ## Plainroot Blocks
 

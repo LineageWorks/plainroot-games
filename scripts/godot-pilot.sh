@@ -15,10 +15,12 @@ for variable in build api_build; do
 done
 scores_build="$build/plainroot-game-scores"
 
-release=4.8-rc1
+release=4.8-stable
+template_version="${release/-/.}"
+editor_version="$template_version.official.6b1d9928d"
 editor_name="Godot_v${release}_linux.x86_64"
-templates_sha=eacde194977d101849d283f58bae8cdabbf138eebf010c7d6ef265f9682be134
-editor_sha=6c388a62dc899d1cf37334fd28733d4277aeea99d71918b9a5810af50cd38eba
+templates_sha=b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78
+editor_sha=df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
 templates_archive="Godot_v${release}_export_templates.tpz"
 bindings_revision=327ba4aadfd28837d46d7524e8e69283b9af0c62
 toolchain="$build/godot-toolchain"
@@ -171,7 +173,7 @@ build_editor() (
 
 import_project() (
     local target="$1" extensions="$1/.godot/extension_list.cfg" descriptor resource
-    # Godot 4.8 RC1 can abort on exit when its first scan loads a native extension.
+    # Register native extensions before Godot imports the project.
     shopt -s nullglob
     mkdir -p -- "$target/.godot"
     touch -- "$extensions"
@@ -204,29 +206,29 @@ stage_project() {
     local target="$1" name="$2" launcher_alias="${3:-}"
     local stage="${PLAINROOT_GAMES_STAGE_ROOT:-$root/.stage}"
     local prefix="${PLAINROOT_PREFIX:-/usr}"
-    local templates="$toolchain/templates"
+    local templates="$toolchain/$release/templates"
     local output data
     [[ "$stage" == /* ]] || stage="$root/$stage"
     if [[ "$stage" == / || "$prefix" != /* ]]; then
         printf 'error: invalid Godot stage directory or install prefix\n' >&2
         return 2
     fi
-    if [[ "$("$editor" --version)" != 4.8.rc1.official.7c97c2977 ]]; then
-        printf 'error: Linux export requires the pinned Godot 4.8 RC1 editor\n' >&2
+    if [[ "$("$editor" --version)" != "$editor_version" ]]; then
+        printf 'error: Linux export requires Godot %s\n' "$editor_version" >&2
         return 1
     fi
     if [[ ! -x "$templates/linux_release.x86_64" || ! -f "$templates/version.txt" ]]; then
         download_release "$templates_archive" "$templates_sha"
-        unzip -qo "$toolchain/$templates_archive" templates/linux_release.x86_64 templates/version.txt -d "$toolchain"
+        unzip -qo "$toolchain/$templates_archive" templates/linux_release.x86_64 templates/version.txt -d "$toolchain/$release"
     fi
-    if [[ "$(cat "$templates/version.txt")" != 4.8.rc1 ]]; then
+    if [[ "$(cat "$templates/version.txt")" != "$template_version" ]]; then
         printf 'error: unexpected Godot template version\n' >&2
         return 1
     fi
     data="$build/godot-export-data"
     output="$stage$prefix/lib/plainroot/games/$name"
     mkdir -p -- "$output" "$stage$prefix/bin" "$data/godot/export_templates"
-    ln -sfnT -- "$templates" "$data/godot/export_templates/4.8.rc1"
+    ln -sfnT -- "$templates" "$data/godot/export_templates/$template_version"
     build_editor --headless --path "$target" \
         --export-release "Linux" "$output/$name"
     [[ -x "$output/$name" && -f "$output/$name.pck" ]]

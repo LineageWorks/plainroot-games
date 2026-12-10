@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## Unreleased
+
+- Pin the Godot 4.8 stable editor and release templates. Verify all six
+  relocated exports with native Wayland input and rendering.
+
+## 0.1.0
 
 - Prepare the first versioned Games aggregate with the Godot bridge, local
   score library, and staged Linux game exports.
