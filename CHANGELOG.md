@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Track standalone Blocks and Breaker exports and the shared Game Scores library.
+
 - Stage Godot and bundled component license notices with each Linux game export.
 
 - Add Snake controller menu selection, steering, and pause controls.
