@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Snake controller menu selection, steering, and pause controls.
+
 - Add DasCapital's read-only furniture production network.
 
 - Record explicit maximized-state transitions and continue collecting Wayland
