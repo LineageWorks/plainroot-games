@@ -202,6 +202,46 @@ refresh_export_libraries() {
     done
 }
 
+install_export_notices() {
+    local game_source="$1" name="$2" destination="$3"
+    local godot_notices="$root/third-party/godot"
+    local library component source index
+    local -a files=("$game_source/LICENSE" "$bridge/LICENSE" "$bindings/LICENSE.md")
+    local -a paths=(LICENSE plainroot-godot/LICENSE godot-cpp/LICENSE.md)
+
+    if [[ "$(cat "$godot_notices/VERSION")" != "$editor_version" ]]; then
+        printf 'error: Godot notices must match the pinned version %s\n' "$editor_version" >&2
+        return 1
+    fi
+    for source in LICENSE.txt COPYRIGHT.txt AUTHORS.md VERSION; do
+        files+=("$godot_notices/$source")
+        paths+=("godot/$source")
+    done
+    for library in "${runtime_libraries[@]}"; do
+        component="${library#lib}"
+        component="${component%%.so.*}"
+        source="$api/$component/LICENSE"
+        if [[ "$component" == plainroot-game-scores ]]; then
+            source="$root/$component/LICENSE"
+        fi
+        files+=("$source")
+        paths+=("$component/LICENSE")
+    done
+    if [[ "$name" == plainroot-dascapital ]]; then
+        files+=("$root/CapitalismGameCore/LICENSE")
+        paths+=(CapitalismGameCore/LICENSE)
+    fi
+    for source in "${files[@]}"; do
+        if [[ ! -f "$source" || ! -r "$source" ]]; then
+            printf 'error: missing license notice %s\n' "$source" >&2
+            return 1
+        fi
+    done
+    for index in "${!files[@]}"; do
+        install -Dm644 -- "${files[index]}" "$destination/${paths[index]}"
+    done
+}
+
 stage_project() {
     local target="$1" name="$2" launcher_alias="${3:-}"
     local stage="${PLAINROOT_GAMES_STAGE_ROOT:-$root/.stage}"
@@ -225,6 +265,7 @@ stage_project() {
         printf 'error: unexpected Godot template version\n' >&2
         return 1
     fi
+    install_export_notices "${target%/*}" "$name" "$stage$prefix/share/licenses/$name"
     data="$build/godot-export-data"
     output="$stage$prefix/lib/plainroot/games/$name"
     mkdir -p -- "$output" "$stage$prefix/bin" "$data/godot/export_templates"

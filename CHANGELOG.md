@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stage Godot and bundled component license notices with each Linux game export.
+
 - Add Snake controller menu selection, steering, and pause controls.
 
 - Add DasCapital's read-only furniture production network.

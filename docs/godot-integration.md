@@ -23,6 +23,17 @@ binding API together when advancing the version. Export templates are cached
 by release, so upgrading an existing checkout preserves the RC1 cache.
 
 - [Official Godot 4.8 stable artifacts](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable)
+
+### Export notices
+
+Each Linux export installs its notices under `usr/share/licenses/<game>/`.
+The directory contains the game's license and those of its bundled Plainroot
+libraries, bridge, and Godot C++ bindings. Godot's license, contributor list,
+and third-party notices are in the `godot/` subdirectory. Their source
+revision is recorded beside the vendored files. Refresh the notices when
+updating the pinned editor and templates.
+[Godot distribution notices](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html)
+
 - [Pinned godot-cpp source](https://github.com/godotengine/godot-cpp/tree/327ba4aadfd28837d46d7524e8e69283b9af0c62)
 
 ## 2. Keep Snake rules in C++
