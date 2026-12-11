@@ -120,6 +120,7 @@ request in that test. The engine issue remains open.
 
 ```sh
 just run-godot-demo
+just --set locale he run-godot-demo
 just stage-godot-demo
 .stage/usr/bin/plainroot-godot-demo --rendering-method forward_plus
 ```

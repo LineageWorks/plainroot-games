@@ -438,9 +438,10 @@ case "${1:-}" in
         ;;
     demo)
         shift
+        game_locale_args
         prepare
         build_extension_project "$bridge" "$build/godot-bridge-native" "$bridge/demo"
-        exec "$editor" --path "$bridge/demo" --display-driver wayland "$@"
+        exec "$editor" --path "$bridge/demo" --display-driver wayland "${engine_args[@]}" "$@"
         ;;
     run)
         shift

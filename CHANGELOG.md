@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Apply the selected locale when launching the Godot 3D demo.
+
 - Pin the Godot 4.8 stable editor and release templates. Verify all six
   relocated exports with native Wayland input and rendering.
 

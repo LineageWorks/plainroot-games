@@ -119,7 +119,7 @@ run-dascapital *args:
 
 [group("apps")]
 run-godot-demo:
-    ./scripts/godot-pilot.sh demo {{godot_window_flag}}
+    PLAINROOT_LOCALE={{quote(locale)}} ./scripts/godot-pilot.sh demo {{godot_window_flag}}
 
 [group("repos")]
 update:
