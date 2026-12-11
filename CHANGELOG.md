@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add DasCapital's read-only furniture production network.
+
 - Record explicit maximized-state transitions and continue collecting Wayland
   traces when a Godot window-mode probe fails.
 
