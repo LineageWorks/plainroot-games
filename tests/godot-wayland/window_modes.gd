@@ -21,8 +21,10 @@ func run() -> void:
 		return
 	match scenario:
 		"startup-fullscreen": pass
-		"runtime-fullscreen": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		"runtime-minimize": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
+		"runtime-fullscreen", "runtime-maximized-fullscreen":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		"runtime-minimize", "runtime-maximized-minimize":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
 		_:
 			printerr("Unknown window-mode scenario.")
 			quit(2)

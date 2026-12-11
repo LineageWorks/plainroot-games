@@ -280,8 +280,8 @@ prepare_relay() {
 }
 
 check_wayland() (
-    local mode="$1" run_dir scenario trace
-    local startup_ok=0 runtime_ok=0
+    local mode="$1" run_dir scenario trace status
+    local startup_ok=0 runtime_ok=0 probe_failed=0
     local flags=()
     prepare_editor
     run_dir="$(mktemp -d "$build/godot-wayland.XXXXXX")"
@@ -293,47 +293,60 @@ check_wayland() (
     ulimit -c 0
     printf 'Godot %s\nWayland traces: %s\n' "$("$editor" --version)" "$run_dir"
 
-    for scenario in startup-fullscreen runtime-fullscreen runtime-minimize; do
+    for scenario in startup-fullscreen runtime-fullscreen runtime-maximized-fullscreen \
+        runtime-minimize runtime-maximized-minimize; do
         trace="$run_dir/$scenario.log"
         flags=()
-        if [[ "$scenario" == startup-fullscreen ]]; then
-            flags+=(--fullscreen)
-        fi
-        if ! timeout --kill-after=3s 15s "$editor" --display-driver wayland --audio-driver Dummy \
+        case "$scenario" in
+            startup-fullscreen) flags+=(--fullscreen) ;;
+            runtime-maximized-*) flags+=(--maximized) ;;
+        esac
+        status=0
+        timeout --kill-after=3s 15s "$editor" --display-driver wayland --audio-driver Dummy \
             --path "$run_dir/project" --script res://window_modes.gd \
-            "${flags[@]}" -- "$scenario" > "$trace" 2>&1; then
-            printf 'error: %s probe failed. See %s\n' "$scenario" "$trace" >&2
-            return 1
+            "${flags[@]}" -- "$scenario" > "$trace" 2>&1 || status=$?
+        if ((status)); then
+            printf 'error: %s probe exited %d. See %s\n' "$scenario" "$status" "$trace" >&2
+            probe_failed=1
+            continue
         fi
         if ! grep -E "^PROBE $scenario initial driver=Wayland " "$trace" ||
             ! grep -E "^PROBE $scenario final driver=Wayland " "$trace"; then
             printf 'error: %s probe did not report both Wayland states\n' "$scenario" >&2
-            return 1
+            probe_failed=1
+            continue
         fi
-        grep -E -- '-> xdg_toplevel#[0-9]+\.(set_fullscreen|unset_fullscreen|unset_maximized|set_minimized)\(' "$trace" || true
+        grep -E -- '-> xdg_toplevel#[0-9]+\.(set_fullscreen|unset_fullscreen|set_maximized|unset_maximized|set_minimized)\(' "$trace" || true
+        if [[ "$scenario" == runtime-maximized-* ]] &&
+            ! grep -q "^PROBE $scenario initial driver=Wayland mode=maximized " "$trace"; then
+            printf '%s initial maximized state unconfirmed\n' "$scenario"
+            continue
+        fi
         case "$scenario" in
-            startup-fullscreen|runtime-fullscreen)
+            *-fullscreen)
                 if grep -q "^PROBE $scenario final driver=Wayland mode=fullscreen " "$trace" &&
                     grep -Eq -- '-> xdg_toplevel#[0-9]+\.set_fullscreen\(' "$trace"; then
                     printf '%s confirmed\n' "$scenario"
-                    if [[ "$scenario" == startup-fullscreen ]]; then
-                        startup_ok=1
-                    else
-                        runtime_ok=1
-                    fi
+                    case "$scenario" in
+                        startup-fullscreen) startup_ok=1 ;;
+                        runtime-fullscreen) runtime_ok=1 ;;
+                    esac
                 else
                     printf '%s transition unconfirmed\n' "$scenario"
                 fi
                 ;;
-            runtime-minimize)
+            *-minimize)
                 if grep -Eq -- '-> xdg_toplevel#[0-9]+\.set_minimized\(' "$trace"; then
-                    printf 'runtime-minimize request sent\n'
+                    printf '%s request sent\n' "$scenario"
                 else
-                    printf 'runtime-minimize request absent\n'
+                    printf '%s request absent\n' "$scenario"
                 fi
                 ;;
         esac
     done
+    if ((probe_failed)); then
+        return 1
+    fi
     if [[ "$startup_ok" != 1 || ( "$mode" == strict && "$runtime_ok" != 1 ) ]]; then
         printf 'error: fullscreen qualification failed\n' >&2
         return 1

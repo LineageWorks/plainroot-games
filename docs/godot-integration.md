@@ -102,19 +102,29 @@ PLAINROOT_GODOT=/path/to/godot just check-godot-wayland
 ```
 
 The default report requires a working startup fullscreen transition and
-records the two runtime results. Strict mode also requires a successful
-runtime fullscreen transition. The minimize result records whether Godot
-sent the Wayland request. Hyprland can omit minimize from its advertised
-capabilities, so minimize remains informational. The command prints the
-Godot version and saves each protocol trace in a separate log under the
-Games build tree.
+records the runtime results. Strict mode also requires a successful
+runtime fullscreen transition from the compositor's default window state.
+The report includes additional fullscreen and minimize runs started with
+`--maximized`. It prints the starting mode and records whether the
+compositor supplied the requested maximized state. Each scenario has a
+separate protocol trace. The report continues through later cases after a
+process error and returns a failure status at the end.
 
-On Labwc 0.20.3, RC1 and stable both reached fullscreen from windowed
-and maximized states and sent the minimize request. In the hidden
-Hyprland 0.57.0 session, both versions only sent `unset_maximized` when
-switching from the compositor's maximized state. They sent no minimize
-request in that test. The engine issue remains open.
-[Godot #121457](https://github.com/godotengine/godot/issues/121457)
+Godot 4.8 stable entered runtime fullscreen from windowed and maximized
+states on Labwc 0.20.3. It sent the minimize request in both starting
+states. On private Hyprland 0.57.2 and the tested 0.57.0 source build, the
+engine sent `unset_maximized` and kept reporting a maximized window.
+It stopped before sending `set_fullscreen`. A direct xdg-shell client sent
+`set_fullscreen` from the maximized state and received fullscreen
+configuration on both builds. Both Hyprland builds advertised fullscreen
+and omitted minimize. The pinned engine's window-mode code explains why
+the fullscreen request stops at the earlier state.
+[Godot fullscreen issue](https://github.com/godotengine/godot/issues/121457) ·
+[Pinned Wayland implementation](https://github.com/godotengine/godot/blob/6b1d9928d/platform/linuxbsd/wayland/wayland_thread.cpp#L4890-L5009)
+
+All six installed exports entered fullscreen when launched with
+`--fullscreen` on private Hyprland 0.57.2. The startup path covered Snake,
+Blocks, Breaker, Relay, DasCapital, and the 3D demo.
 
 ## 6. Verify 3D
 

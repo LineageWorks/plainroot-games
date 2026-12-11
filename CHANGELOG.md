@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Record explicit maximized-state transitions and continue collecting Wayland
+  traces when a Godot window-mode probe fails.
+
 - Apply the selected locale when launching the Godot 3D demo.
 
 - Pin the Godot 4.8 stable editor and release templates. Verify all six
