@@ -43,8 +43,8 @@ The model owns fixed-step movement, turn validation, food placement,
 collision, score, and elapsed play time. Godot owns scene layout, sprite
 drawing, windowing, input, and menus. The game uses the v6 Plainroot circuit
 atlases and retains the original movement and language preferences file.
-The Godot host supports live switching among English,
-German, Russian, Arabic, and Hebrew, with RTL menu layout for Arabic and
+The Godot host supports live switching among English, German, Italian,
+Russian, Arabic, and Hebrew, with RTL menu layout for Arabic and
 Hebrew. Movement directions remain relative to the game board.
 
 ## 3. Share services through plainroot-godot

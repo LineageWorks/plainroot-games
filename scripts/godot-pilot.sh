@@ -26,7 +26,7 @@ bindings_revision=327ba4aadfd28837d46d7524e8e69283b9af0c62
 toolchain="$build/godot-toolchain"
 bindings="$toolchain/godot-cpp"
 editor="${PLAINROOT_GODOT:-$toolchain/$editor_name}"
-snake_locales=(de ru ar he)
+snake_locales=(de ru ar he it)
 runtime_libraries=(libplainroot-config.so.1 libplainroot-core.so.0 libplainroot-game-scores.so.0 libplainroot-i18n.so.0
     libplainroot-render.so.0 libplainroot-settings-client.so.0 libplainroot-ui.so.0)
 
@@ -51,7 +51,7 @@ game_locale_args() {
     engine_args=()
     case "${PLAINROOT_LOCALE:-system}" in
         system) ;;
-        en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
+        en|de|ru|ar|he|it) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
         *) printf 'error: unsupported game locale: %s\n' "$PLAINROOT_LOCALE" >&2; return 2 ;;
     esac
 }
@@ -454,7 +454,7 @@ case "${1:-}" in
         prepare_relay "$target"
         case "$action" in
             test)
-                for locale in en de ru ar he; do
+                for locale in en de ru ar he it; do
                     test_project "$target" "$locale" "$target/tests/smoke.gd"
                 done
                 ;;
@@ -506,7 +506,7 @@ case "${1:-}" in
         fi
         case "${PLAINROOT_LOCALE:-system}" in
             system) ;;
-            en|de|ru|ar|he) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
+            en|de|ru|ar|he|it) engine_args+=(--language "$PLAINROOT_LOCALE") ;;
             *) printf 'error: unsupported Snake locale: %s\n' "$PLAINROOT_LOCALE" >&2; exit 2 ;;
         esac
         prepare

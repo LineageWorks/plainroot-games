@@ -98,8 +98,8 @@ still need runtime review.
 - Persist options in a Snake-owned Plainroot XDG config path; use the shared
   config API instead of inventing a new file format when the installed API is
   suitable.
-- Provide complete English source strings and German, Russian, Arabic, and
-  Hebrew catalogs.
+- Provide complete English source strings and German, Italian, Russian, Arabic,
+  and Hebrew catalogs.
 - Offer only languages for which the catalogs are present. Use
   `plainroot-i18n` direction APIs for LTR/RTL layout.
 - The current i18n ABI selects one message locale per process. Until it gains
